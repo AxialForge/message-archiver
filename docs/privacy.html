@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Message Archiver privacy</title>
+<meta name="description" content="What Message Archiver reads and stores, what it does not protect against, and what you accept by using it.">
+<link rel="icon" href="images/icon.png" type="image/png">
+<link rel="stylesheet" href="assets/site.css?v=1">
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <a class="brand" href="./"><img src="images/icon.png" alt="">Message Archiver</a>
+    <nav aria-label="Site">
+      <a href="./#features" class="opt">Features</a>
+      <a href="./#install">Install</a>
+      <a href="guide.html">How to use</a>
+      <a href="privacy.html" aria-current="page">Privacy</a>
+      <a href="releases.html">Releases</a>
+      <a href="https://github.com/AxialForge/message-archiver" class="opt">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero slim">
+  <div class="in">
+    <div>
+      <h1>Privacy</h1>
+      <p class="lede">Your messages stay on your Mac. AxialForge never sees them.</p>
+    </div>
+  </div>
+</section>
+
+<div class="band">
+  <div class="in doc">
+    <nav class="toc" aria-label="On this page"><b>On this page</b><ul><li><a href="#acknowledge">What you accept by using it</a></li><li><a href="#network">Network use</a></li><li><a href="#what-it-reads">What it reads</a></li><li><a href="#what-it-stores">What it stores</a></li><li><a href="#what-is-not-encrypted">What is not encrypted</a></li><li><a href="#what-the-lock-does">What the lock does</a></li><li><a href="#icloud-drive">iCloud Drive</a></li><li><a href="#other-people">Other people</a></li><li><a href="#this-website">This website</a></li><li><a href="#questions">Questions and changes</a></li></ul></nav>
+    <div class="prose">
+    <div class="scroll"><table class="tbl">
+      <tbody>
+        <tr><td>Collected by AxialForge</td><td>Nothing</td></tr>
+        <tr><td>Account, analytics, ads</td><td>None</td></tr>
+        <tr><td>Network connections</td><td>None, unless you turn on the version check</td></tr>
+        <tr><td>Archive and backups</td><td>Encrypted, in places you choose</td></tr>
+        <tr><td>Exports and saved copies</td><td>Not encrypted</td></tr>
+      </tbody>
+    </table></div>
+
+    <section id="acknowledge">
+<h2>What you accept by using it</h2>
+<p>By using Message Archiver you acknowledge the following.</p>
+<dl class="ack">
+<div><dt>Your Mac, your account</dt><dd>You use it on a Mac and an account that are yours, or that you are allowed to archive. It is not for watching someone else's messages.</dd></div>
+<div><dt>Other people</dt><dd>Your archive holds messages that others wrote to you. Laws on keeping, recording and sharing them differ by place. Following them is up to you, above all before you share an export.</dd></div>
+<div><dt>Full Disk Access</dt><dd>You give the app a permission that covers more than it needs, because macOS has no smaller one. This page says what it reads.</dd></div>
+<div><dt>The recovery key</dt><dd>You keep it safe, somewhere other than this Mac. AxialForge does not have it and cannot recover it. Anyone who has it and a copy of your archive can read everything.</dd></div>
+<div><dt>Exports are not encrypted</dt><dd>Anyone who can open an exported folder can read it. Where you put it is up to you.</dd></div>
+<div><dt>Deleting is your decision</dt><dd>The safe-to-delete check only judges what has reached this Mac. Deleting a chat in Messages deletes it on your iPhone and other devices too. It cannot be put back.</dd></div>
+<div><dt>Beta, without warranty</dt><dd>It has been used on one person's real history so far. It is provided as is under the <a href="https://github.com/AxialForge/message-archiver/blob/main/LICENSE">MIT License</a>, without warranty of any kind.</dd></div>
+</dl>
+    </section>
+
+    <section id="network">
+<h2>Network use</h2>
+<p>The app makes no network connections of its own, with one exception that is off until you turn it on: a daily look for new versions on GitHub.</p>
+<p><strong>Look for new versions</strong>, if you turn it on, asks GitHub once a day for the latest version number. GitHub sees your internet address and that the request comes from this app, as with any website. Nothing about you, your Mac or your archive is sent.</p>
+<p>If you put a backup on a network share or in iCloud Drive, macOS sends the encrypted files there.</p>
+    </section>
+
+    <section id="what-it-reads">
+<h2>What it reads</h2>
+<div class="scroll"><table class="tbl">
+<thead>
+<tr>
+<th>What</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The Messages database and attachments in <code>~/Library/Messages</code></td>
+<td>To archive them. Opened read-only.</td>
+</tr>
+<tr>
+<td>The call log in <code>~/Library/Application Support/CallHistoryDB</code></td>
+<td>To archive who called, when and for how long. Opened read-only.</td>
+</tr>
+<tr>
+<td>Contacts, if you allow it</td>
+<td>To show names instead of numbers, and to suggest merges. Names are not copied into the archive. They are in an export if you make one.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Full Disk Access</strong> lets an app read far more than this. macOS has no smaller permission that covers Messages. The source code is public so anyone can check what is read.</p>
+    </section>
+
+    <section id="what-it-stores">
+<h2>What it stores</h2>
+<ul>
+<li><strong>The archive</strong>, in the folder you choose. The database is encrypted with SQLCipher (AES-256), each photo and file with AES-256-GCM.</li>
+<li><strong>The key</strong>, in your login Keychain. The recovery key is the same key in readable form.</li>
+<li><strong>Settings</strong>, such as the schedule and backup locations, in the app's preferences. They hold no messages or contacts.</li>
+<li><strong>Backups</strong>, where you put them. Encrypted with the same key. File names, sizes, dates, and the number of messages and calls can be seen without it.</li>
+</ul>
+    </section>
+
+    <section id="what-is-not-encrypted">
+<h2>What is not encrypted</h2>
+<ul>
+<li><strong>Exports.</strong> Anyone who can open the folder can read them.</li>
+<li><strong>Voice messages</strong> play from memory and are not written to disk.</li>
+<li><strong>Files you open</strong> from a chat are decrypted to a private temporary folder. It is emptied when the app locks, when you close the window and when you quit.</li>
+<li><strong>Messages itself.</strong> The app does not change how Apple stores your messages. Turn on FileVault to protect them.</li>
+</ul>
+    </section>
+
+    <section id="what-the-lock-does">
+<h2>What the lock does</h2>
+<p>Touch ID or your Mac password guards the window, and locking clears what was loaded. Checks go on while it is locked. It does not protect against software that runs as you with full access to this Mac.</p>
+    </section>
+
+    <section id="icloud-drive">
+<h2>iCloud Drive</h2>
+<p>If you add iCloud Drive as a backup place, the app writes encrypted files into it, and macOS uploads them to Apple. Apple cannot read them without your key.</p>
+    </section>
+
+    <section id="other-people">
+<h2>Other people</h2>
+<p>Your archive holds messages that others wrote to you. Think of them before you share an export, and follow the law where you live.</p>
+    </section>
+
+    <section id="this-website">
+<h2>This website</h2>
+<p>Plain HTML on GitHub Pages: no cookies, no trackers, no outside fonts. GitHub may keep standard server logs of visits and downloads.</p>
+    </section>
+
+    <section id="questions">
+<h2>Questions and changes</h2>
+<p>Ask in an <a href="https://github.com/AxialForge/message-archiver/issues">issue on GitHub</a>. Issues are public, so leave out anything private. Changes to this page can be seen in its <a href="https://github.com/AxialForge/message-archiver/commits/main/docs/privacy.html">history</a>.</p>
+<p class="small mute">This page describes version 0.10.0, December 2026. It is a plain-language description, not legal advice.</p>
+    </section>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <div class="in">
+    <span>Message Archiver · MIT License · © 2026 <a href="https://axialforge.github.io/">AxialForge</a></span>
+    <a href="guide.html">How to use</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="https://github.com/AxialForge/message-archiver">Source code</a>
+    <a href="https://github.com/AxialForge/message-archiver/issues">Report a problem</a>
+    <span class="r">This site uses no cookies, trackers or outside fonts.</span>
+    <span class="legal">Message Archiver is not made by, or connected to, Apple. Messages, iMessage, FaceTime, iCloud and Touch ID are trademarks of Apple Inc.</span>
+  </div>
+</footer>
+
+</body>
+</html>

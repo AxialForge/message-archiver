@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Message Archiver: keep your Mac's Messages history</title>
+<meta name="description" content="Message Archiver is a free, open-source Mac app that keeps a permanent, encrypted copy of your iMessage, SMS and RCS chats, their files and your call log.">
+<link rel="icon" href="images/icon.png" type="image/png">
+<link rel="stylesheet" href="assets/site.css?v=1">
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <a class="brand" href="./"><img src="images/icon.png" alt="">Message Archiver</a>
+    <nav aria-label="Site">
+      <a href="#features" class="opt">Features</a>
+      <a href="#install">Install</a>
+      <a href="guide.html">How to use</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="releases.html">Releases</a>
+      <a href="https://github.com/AxialForge/message-archiver" class="opt">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="in">
+    <div>
+      <img class="appicon" src="images/icon.png" alt="">
+      <h1>Keep every message.</h1>
+      <p class="lede">Message Archiver keeps a permanent, encrypted copy of your Mac's Messages history: iMessage, SMS and RCS chats, their photos and files, and your call log. Delete a chat in Messages, and it is still there.</p>
+      <div class="cta">
+        <a class="btn pri" href="https://github.com/AxialForge/message-archiver/releases/latest/download/MessageArchiver.dmg">Download the beta</a>
+        <a class="btn ghost" href="guide.html">How to use it</a>
+      </div>
+      <p class="meta">Free and open source (MIT) · macOS 14.4 or later, Apple silicon and Intel · About 5.6 MB</p>
+    </div>
+    <img class="shot" src="images/conversations.jpg" width="1200" height="820" alt="A list of chats next to an open conversation with a photo, a reaction, an edited message and a deleted one that was kept">
+  </div>
+</section>
+
+<section class="band" id="features">
+  <div class="in">
+    <div class="note" role="note"><strong>This is a beta.</strong><p>It has been used on one person's real history so far. Keep a backup, and read <a href="guide.html#before-you-delete-anything">Before you delete anything</a> before you rely on it.</p></div>
+
+    <div class="feature">
+      <div class="text"><h2>Keeps what Messages drops</h2><p>Deleted messages, unsent messages it saw in time, and earlier versions of edited ones stay in the archive. Replies, reactions, photos, voice messages and calls appear in one timeline.</p><p>Search everything by word, person, date or type.</p></div>
+      <img class="shot detail" src="images/detail.jpg" width="568" height="718" loading="lazy" alt="A chat with an edited message, its earlier version, and a message deleted from Messages but kept in the archive">
+    </div>
+    <div class="feature flip">
+      <div class="text"><h2>Know when it is safe to delete</h2><p>The shield on each chat turns green only when its messages are archived, its files are saved, and it is in a verified backup on another disk. If not, it says what is missing.</p><p>Home lists what needs a look: no backup, files still in iCloud, or one person with several chats.</p></div>
+      <img class="shot" src="images/home.jpg" width="1200" height="820" loading="lazy" alt="The Home screen with archive totals and a list of things worth a look">
+    </div>
+    <p class="small mute">The pictures show made-up people and messages.</p>
+
+    <div class="grid g3">
+      <div class="card"><h3>Works by itself</h3><p>Checks every 15 minutes from the menu bar, after sleep and at login. Later checks only add.</p></div>
+      <div class="card"><h3>Encrypted on disk</h3><p>The database and every file are encrypted. The key is in your Keychain, and you hold a recovery key.</p></div>
+      <div class="card"><h3>Encrypted backups</h3><p>To a drive, a network share or iCloud Drive. Restore them with only your recovery key.</p></div>
+      <div class="card"><h3>Opens without this app</h3><p>Export one chat, or everything, as a web page, PDF or JSON.</p></div>
+      <div class="card"><h3>Sorted senders</h3><p>Personal, Work, Services, Security and your own categories, with spam texts and calls kept apart.</p></div>
+      <div class="card"><h3>Locks</h3><p>Touch ID or your Mac password guards the window, while checks keep running.</p></div>
+    </div>
+
+    <h3>What it cannot do</h3>
+    <ul>
+<li>Save something you deleted before the first check, or while this Mac was off.</li>
+<li>Fetch files that exist only in iCloud. It lists them, and tries again on every check.</li>
+<li>Put messages back into Messages.</li>
+<li>Archive call audio. It only keeps who, when and how long.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band alt" id="permissions">
+  <div class="in">
+    <h2>What it asks for, and why</h2>
+    <div class="scroll">
+    <table class="tbl">
+      <thead><tr><th>Permission</th><th>What it is for</th><th>If you say no</th></tr></thead>
+      <tbody>
+        <tr><td>Full Disk Access</td><td>Reading the Messages database, attachments and the call log. macOS protects them, and this is the only way in.</td><td>The app cannot archive anything.</td></tr>
+        <tr><td>Contacts (optional)</td><td>Showing names instead of numbers, and suggesting merges. Names are not stored in the archive.</td><td>You see numbers.</td></tr>
+        <tr><td>Start at login (optional)</td><td>Checking without you having to open the app.</td><td>Open it yourself. It only checks while it runs.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Full Disk Access would let the app read far more than it does. macOS has no smaller permission that covers this. <a href="privacy.html">See exactly what it reads and stores</a>, or check the <a href="https://github.com/AxialForge/message-archiver">source code</a>.</p>
+  </div>
+</section>
+
+<section class="band" id="install">
+  <div class="in">
+    <h2>Install Message Archiver</h2>
+    <div class="grid g2">
+      <div>
+        <h3>What you need</h3>
+        <ul><li><strong>macOS 14.4 or later,</strong> on Apple silicon or Intel. So far it has been used on macOS 27 with Apple silicon.</li><li><strong>Full Disk Access.</strong></li><li><strong>Messages in iCloud</strong> turned on, if you want the history from your iPhone.</li></ul>
+        <div class="note good" role="note"><strong>Signed and notarized</strong><p>The app is signed with a Developer ID and checked by Apple's notary service, so it opens normally. That is a check for malware, not an App Store review.</p></div>
+      </div>
+      <div>
+        <h3>Steps</h3>
+        <ol class="steps">
+          <li>Turn on Messages in iCloud on your iPhone and this Mac, if you want the history from your iPhone. The first sync can take hours.</li>
+          <li><a href="https://github.com/AxialForge/message-archiver/releases/latest/download/MessageArchiver.dmg">Download MessageArchiver.dmg</a>, open it, and drag <strong>Message Archiver</strong> to <strong>Applications</strong>.</li>
+          <li>Open it and follow the setup: allow Full Disk Access and choose a folder for the archive.</li>
+          <li><strong>Save the recovery key somewhere other than this Mac.</strong> Nobody can recover it for you.</li>
+          <li>Add a <a href="guide.html#backups">backup</a> on another disk.</li>
+        </ol>
+        <p>Before you start, read <a href="privacy.html#acknowledge">what you accept by using it</a>. The <a href="guide.html">guide</a> covers every step in detail.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="faq">
+  <div class="in">
+    <h2>Questions</h2>
+    <details><summary>Does anything leave my Mac?</summary><p>No, unless you make a backup or an export yourself, or turn on the daily look for new versions. That is off by default and sends nothing about you or your archive. <a href="privacy.html">Read the full privacy page</a>.</p></details>
+    <details><summary>Will it bring back messages I already deleted?</summary><p>No. It keeps what is still on this Mac at the first check, and everything it sees after that.</p></details>
+    <details><summary>Some files say "not on this Mac". Why?</summary><p>They exist only in iCloud. Open the chat in Messages and scroll through it so they download, then click <strong>Check Now</strong>.</p></details>
+    <details><summary>My voice messages disappear. Can it keep them?</summary><p>Yes, if a check sees them first. On your iPhone, set Settings &gt; Apps &gt; Messages &gt; Audio Messages &gt; Expire to <strong>Never</strong>.</p></details>
+    <details><summary>How do I update?</summary><p>Quit the app from the menu bar, open the new download and drag the app to Applications. Your archive stays as it is.</p></details>
+    <details><summary>Why isn't it on the Mac App Store?</summary><p>App Store apps must run in Apple's sandbox, which keeps them away from the Messages database. Reading it is the whole point of this app, so it is released here instead, free, with its source code public.</p></details>
+    <details><summary>I lost my recovery key. What now?</summary><p>While this Mac still works, the app can show it again under Settings &gt; Security. If the Mac or its Keychain is gone too, nothing can open the archive or its backups.</p></details>
+    <details><summary>Where do I report a problem?</summary><p>Open an issue on <a href="https://github.com/AxialForge/message-archiver/issues">GitHub</a>. Issues are public: never attach your archive, your recovery key, or screenshots of real messages. Report security problems privately with <strong>Report a vulnerability</strong> under the repository's <a href="https://github.com/AxialForge/message-archiver/security">Security tab</a>.</p></details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="in">
+    <span>Message Archiver · MIT License · © 2026 <a href="https://axialforge.github.io/">AxialForge</a></span>
+    <a href="guide.html">How to use</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="https://github.com/AxialForge/message-archiver">Source code</a>
+    <a href="https://github.com/AxialForge/message-archiver/issues">Report a problem</a>
+    <span class="r">This site uses no cookies, trackers or outside fonts.</span>
+    <span class="legal">Message Archiver is not made by, or connected to, Apple. Messages, iMessage, FaceTime, iCloud and Touch ID are trademarks of Apple Inc.</span>
+  </div>
+</footer>
+
+</body>
+</html>
