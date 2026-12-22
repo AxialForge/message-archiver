@@ -8,7 +8,10 @@ import Observation
 final class ExportModel: Identifiable {
     enum Phase: Equatable { case choosing, running(done: Int, total: Int), finished(ConversationExporter.Result), failed(String) }
 
-    let item: ConversationItem
+    /// Nil: every chat and the call log.
+    let item: ConversationItem?
+    var includesSpam = false
+    @ObservationIgnored private let spam: Set<Int64>
     private(set) var phase = Phase.choosing
     private(set) var estimate: Archive.ExportEstimate?
     private(set) var freeSpaceProblem: String?
@@ -23,12 +26,15 @@ final class ExportModel: Identifiable {
     @ObservationIgnored private let open: @Sendable () throws -> Archive
     @ObservationIgnored private let stop = StopFlag()
 
-    init(item: ConversationItem, firstMessageAt: Int64?, reader: ArchiveReader, names: NameBook, open: @escaping @Sendable () throws -> Archive) {
+    init(item: ConversationItem?, firstMessageAt: Int64?, spam: Set<Int64>, reader: ArchiveReader, names: NameBook, open: @escaping @Sendable () throws -> Archive) {
         self.item = item
+        self.spam = spam
         self.reader = reader
         self.names = names
         self.open = open
-        let end = max(Date(), Date(ms: item.lastMessageAt)), start = min(firstMessageAt.map(Date.init(ms:)) ?? end, end)
+        let end = max(Date(), Date(ms: item?.lastMessageAt ?? 0))
+        // Without a known first message, a day before iMessage existed.
+        let start = min(firstMessageAt.map(Date.init(ms:)) ?? Date(timeIntervalSince1970: 978_307_200), end)
         first = start
         last = end
         range = start...end
@@ -47,9 +53,16 @@ final class ExportModel: Identifiable {
     }
 
     func measure() async {
-        let found = try? await reader.exportEstimate(of: item.id, finalOptions)
+        let found: Archive.ExportEstimate? = if let item { try? await reader.exportEstimate(of: item.id, finalOptions) }
+            else { try? await reader.exportEstimate(without: skipped, finalOptions) }
         if !Task.isCancelled { estimate = found }
     }
+
+    var title: String { item?.name ?? "Everything" }
+    private var skipped: Set<Int64> { includesSpam ? [] : spam }
+    /// Anything that changes the numbers.
+    struct Key: Equatable { let options: ExportOptions, spam: Bool }
+    var key: Key { Key(options: finalOptions, spam: includesSpam) }
 
     /// Asks where to put it, then starts.
     func chooseFolderAndRun() {
@@ -70,11 +83,18 @@ final class ExportModel: Identifiable {
             return
         }
         phase = .running(done: 0, total: estimate?.messages ?? 0)
-        let item = item, options = finalOptions, names = names, open = open, stop = stop
+        let item = item, options = finalOptions, names = names, open = open, stop = stop, skipped = skipped
         let activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Exporting messages")
         defer { ProcessInfo.processInfo.endActivity(activity) }
         do {
             let result = try await Task.detached(priority: .userInitiated) { [weak self] in
+                guard let item else {
+                    let all = ArchiveExporter(archive: try open(), options: options, skip: skipped, nameFor: names.name(for:))
+                    all.isCancelled = { stop.isSet }
+                    all.didWriteFile = { try? OpenedFiles.markAsReceived($0) }
+                    all.progress = { done, total in Task { @MainActor in self?.report(done, total) } }
+                    return try all.run(into: parent)
+                }
                 let exporter = ConversationExporter(archive: try open(), conversation: item.id, options: options, nameFor: names.name(for:))
                 exporter.isCancelled = { stop.isSet }
                 exporter.didWriteFile = { try? OpenedFiles.markAsReceived($0) }

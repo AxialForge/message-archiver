@@ -10,6 +10,7 @@ struct MessageRow: Identifiable, Equatable, Sendable {
     let attachments: [Archive.Attachment]
     var day: String?          // set on the first message of a day
     var gap: String?          // set on the first message after a gap in checks
+    var calls: [CallItem] = [] // between the message before and this one
     var id: Int64 { message.id }
 }
 
@@ -187,10 +188,29 @@ actor ArchiveReader {
                           attachments: try archive.attachments(for: m.guid).filter { !$0.isLinkPreviewPart })
     }
 
-    func search(_ text: String) throws -> [SearchHit] {
-        try archive.search(text).map { SearchHit(id: $0.message.id, guid: $0.message.guid, conversation: $0.conversation, text: $0.message.text, sentAt: $0.message.sentAt) }
+    /// `person` is part of a name or number.
+    func search(_ text: String, _ choices: SearchChoices, names: NameBook) throws -> [SearchHit] {
+        var filter = choices.filter
+        let person = choices.person.trimmingCharacters(in: .whitespaces)
+        if choices.who == .someone, !person.isEmpty {
+            let digits = person.contains(where: \.isLetter) ? "" : person.filter(\.isNumber)
+            filter.senders = try archive.senders().filter {
+                names.name(for: $0)?.localizedStandardContains(person) == true || $0.localizedStandardContains(person) || digits.count >= 3 && $0.filter(\.isNumber).contains(digits)
+            }
+        }
+        return try archive.search(text, filter).map { hit in
+            let m = hit.message, isFile = m.text.isEmpty ? try !archive.attachments(for: m.guid).isEmpty : false
+            return SearchHit(id: m.id, guid: m.guid, conversation: hit.conversation, text: isFile ? "Attachment" : m.text, sentAt: m.sentAt)
+        }
     }
 
+    func gallery(_ kind: SearchFilter.Kind?, without: [Int64], offset: Int) throws -> [Archive.MediaItem] { try archive.media(kind, without: without, offset: offset) }
+    func firstMessageAt() throws -> Int64? { try archive.firstMessageAt() }
+    func safetyFacts(of conversation: Int64) throws -> SafetyReport.Facts { try archive.safetyFacts(of: conversation) }
+    func exportEstimate(without: Set<Int64>, _ o: ExportOptions) throws -> Archive.ExportEstimate {
+        try archive.conversations().filter { !without.contains($0.id) }.map { try archive.exportEstimate(of: $0.id, o) }
+            .reduce(.init(messages: 0, mediaFiles: 0, mediaBytes: 0)) { .init(messages: $0.messages + $1.messages, mediaFiles: $0.mediaFiles + $1.mediaFiles, mediaBytes: $0.mediaBytes + $1.mediaBytes) }
+    }
     func media(in conversation: Int64, offset: Int) throws -> [Archive.MediaItem] { try archive.media(in: conversation, limit: 200, offset: offset) }
     func details(of conversation: Int64) throws -> Archive.Details { try archive.details(of: conversation) }
     func exportEstimate(of conversation: Int64, _ o: ExportOptions) throws -> Archive.ExportEstimate { try archive.exportEstimate(of: conversation, o) }

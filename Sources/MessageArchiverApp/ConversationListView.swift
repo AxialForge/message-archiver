@@ -1,6 +1,8 @@
 import ArchiveCore
 import SwiftUI
 
+private struct SearchKey: Equatable { let query: String, choices: SearchChoices }
+
 struct ConversationsView: View {
     @Environment(AppModel.self) private var model
 
@@ -11,7 +13,7 @@ struct ConversationsView: View {
             ChatPane().frame(minWidth: 380, maxWidth: .infinity, maxHeight: .infinity)
         }
         .searchable(text: $model.query, prompt: "Search all messages")
-        .task(id: model.query) { await model.search() }
+        .task(id: SearchKey(query: model.query, choices: model.choices)) { await model.search() }
         .onChange(of: model.sort) { Task { await model.refresh() } }
         .navigationTitle(model.chat?.item.name ?? model.labelFilterName)
         .navigationSubtitle(model.chat?.subtitle ?? "")
@@ -34,7 +36,9 @@ private struct ConversationToolbar: ToolbarContent {
                 .pickerStyle(.inline)
             }
             .help("Sort conversations")
+            FilterButton()
             if let chat = model.chat {
+                SafetyButton(chat: chat)
                 Menu("Category", systemImage: "tag") { LabelChoices(senders: chat.item.addresses, current: [chat.item.isLabelChosen ? chat.item.label?.id : nil]) }
                     .help("Category: \(chat.item.label?.name ?? "none")")
             }
@@ -64,13 +68,15 @@ private struct ConversationRows: View {
         @Bindable var model = model
         let query = model.query.trimmingCharacters(in: .whitespacesAndNewlines)
         let items = Dictionary(model.conversations.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        let shown = model.conversations.filter { model.scope.includes($0.category) && model.labelFilter.includes($0.label) && (query.isEmpty || $0.matches(query)) }
-        let hits = model.hits.filter { items[$0.conversation].map { model.scope.includes($0.category) && model.labelFilter.includes($0.label) } ?? false }, elsewhere = query.isEmpty ? 0 : model.hits.count - hits.count
+        // A filter asks for messages, so whole chats are not listed then.
+        let isFiltered = model.choices.isActive, isLooking = !query.isEmpty || isFiltered
+        let shown = isFiltered ? [] : model.conversations.filter { model.scope.includes($0.category) && model.labelFilter.includes($0.label) && (query.isEmpty || $0.matches(query)) }
+        let hits = model.hits.filter { items[$0.conversation].map { model.scope.includes($0.category) && model.labelFilter.includes($0.label) } ?? false }, elsewhere = !isLooking ? 0 : model.hits.count - hits.count
         List(selection: $model.selection) {
             ForEach(shown) { c in
                 ConversationRow(name: c.name, preview: c.preview, when: Format.brief(c.lastMessageAt), isGroup: c.isGroup, category: c.category, label: c.label).tag(AppModel.RowID.conversation(c.id))
             }
-            if !query.isEmpty, !hits.isEmpty {
+            if isLooking, !hits.isEmpty {
                 Section("Messages") {
                     ForEach(hits) { h in
                         ConversationRow(name: items[h.conversation]?.name ?? "", preview: h.text, when: Format.brief(h.sentAt),
@@ -94,7 +100,8 @@ private struct ConversationRows: View {
         }
         .overlay {
             if shown.isEmpty, hits.isEmpty, elsewhere == 0, !model.isSearching {
-                if query.isEmpty { ContentUnavailableView(model.conversations.isEmpty ? "Nothing archived yet" : "No conversations here", systemImage: "bubble.left.and.bubble.right") }
+                if isFiltered { ContentUnavailableView("No messages match the filter", systemImage: "line.3.horizontal.decrease.circle") }
+                else if query.isEmpty { ContentUnavailableView(model.conversations.isEmpty ? "Nothing archived yet" : "No conversations here", systemImage: "bubble.left.and.bubble.right") }
                 else { ContentUnavailableView.search(text: query) }
             }
         }

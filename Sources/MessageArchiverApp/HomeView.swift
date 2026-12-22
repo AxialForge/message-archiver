@@ -75,9 +75,13 @@ private struct HomeAttention: View {
     var body: some View {
         let l = model.library, unknown = l.conversations.count { $0.category == .unknown && $0.label == nil }
         let gap = l.gaps.last { $0.to > Int64((Date().timeIntervalSince1970 - 30 * 86_400) * 1000) }
-        if let status = model.status, model.backup.advice != nil || status.missingMedia > 0 || !l.suggestions.isEmpty || unknown > 0 || gap != nil {
+        if let status = model.status, model.backup.advice != nil || model.updates.found != nil || status.missingMedia > 0 || !l.suggestions.isEmpty || unknown > 0 || gap != nil {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Worth a look").font(.headline)
+                if let new = model.updates.found {
+                    Notice(title: "Version \(new.version) is available", symbol: "arrow.down.circle",
+                           detail: "You have \(UpdateModel.current). The page says what changed.", button: "See What's New") { NSWorkspace.shared.open(new.page) }
+                }
                 if let advice = model.backup.advice {
                     Notice(title: advice, symbol: "externaldrive.badge.exclamationmark",
                            detail: "A backup is encrypted, and only needs your recovery key to be restored.", button: "Open Backup") { model.section = .backup }

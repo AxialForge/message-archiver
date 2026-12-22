@@ -36,7 +36,7 @@ extension Archive {
         var summaries: [Int64: Summary] = [:]
         let decided = try marks(), chosen = try senderLabels(), mine = try db.prepare("SELECT 1 FROM message WHERE chat_key = ? AND is_from_me = 1 LIMIT 1")
         let count = try db.prepare("SELECT COUNT(*) FROM message WHERE chat_key = ?")
-        let last = try db.prepare("SELECT sent_at, text FROM message WHERE chat_key = ? AND react_type NOT BETWEEN 2000 AND 3999 ORDER BY sent_at DESC, source_rowid DESC LIMIT 1")
+        let last = try db.prepare("SELECT sent_at, CASE WHEN text = '' AND EXISTS (SELECT 1 FROM attachment WHERE message_guid = message.guid) THEN 'Attachment' ELSE text END FROM message WHERE chat_key = ? AND react_type NOT BETWEEN 2000 AND 3999 ORDER BY sent_at DESC, source_rowid DESC LIMIT 1")
         try db.each("SELECT conversation_id, chat_key, display_name, is_group, is_flagged FROM address ORDER BY chat_key") {
             let id = $0.int(0), key = $0.text(1) ?? ""
             keys[id, default: []].append(key)
@@ -89,12 +89,12 @@ extension Archive {
     /// Marks a place in a conversation, for loading the page before it.
     public struct Cursor: Equatable, Sendable { let sentAt: Int64, sourceRow: Int64, id: Int64 }
 
-    private static let columns = """
+    static let columns = """
         m.id, m.guid, m.chat_key, m.sent_at, m.sender, m.is_from_me, m.service, m.text, m.item_type, m.group_title, m.reply_to,
         m.react_to, m.react_type, m.react_emoji, m.delivered_at, m.read_at, m.edited_at, m.unsent_at, m.deleted_seen_at, m.source_rowid
         """
 
-    private static func message(_ r: Statement) -> Message {
+    static func message(_ r: Statement) -> Message {
         Message(id: r.int(0), guid: r.text(1) ?? "", chatKey: r.text(2) ?? "", sentAt: r.int(3), sender: r.text(4),
                 isFromMe: r.int(5) == 1, service: r.text(6), text: r.text(7) ?? "", itemType: r.int(8), groupTitle: r.text(9),
                 replyTo: r.text(10), reactTo: r.text(11), reactType: r.int(12), reactEmoji: r.text(13),
@@ -155,14 +155,7 @@ extension Archive {
     }
 
     /// All words must match. The last one may be a beginning ("park" finds "parking").
-    public func search(_ text: String, limit: Int = 200) throws -> [(message: Message, conversation: Int64)] {
-        let words = text.split(whereSeparator: \.isWhitespace).map { "\"" + $0.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
-        guard !words.isEmpty else { return [] }
-        return try db.rows("""
-            SELECT \(Self.columns), a.conversation_id FROM message_fts f JOIN message m ON m.id = f.rowid JOIN address a USING (chat_key)
-            WHERE message_fts MATCH ? AND m.react_type NOT BETWEEN 2000 AND 3999 ORDER BY m.sent_at DESC LIMIT \(limit)
-            """, [.text(words.joined(separator: " ") + "*")]) { (Self.message($0), $0.int(20)) }
-    }
+    public func search(_ text: String, limit: Int = 200) throws -> [(message: Message, conversation: Int64)] { try search(text, SearchFilter(), limit: limit) }
 
     public struct Attachment: Equatable, Sendable, Identifiable {
         public let id: Int64, messageGUID: String, name: String, mime: String?

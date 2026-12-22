@@ -7,7 +7,7 @@ struct ExportView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("Export \(export.item.name)").font(.system(size: 22, weight: .bold)).lineLimit(2).accessibilityAddTraits(.isHeader)
+            Text("Export \(export.title)").font(.system(size: 22, weight: .bold)).lineLimit(2).accessibilityAddTraits(.isHeader)
             switch export.phase {
             case .choosing: ExportChoices(export: export)
             case .running(let done, let total): ExportProgress(done: done, total: total, cancel: export.cancel)
@@ -33,7 +33,8 @@ private struct ExportChoices: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text(summary).foregroundStyle(.secondary).task(id: export.finalOptions) { await export.measure() }
+            if export.item == nil { Text("Every chat in its own folder, and the call log as a table.") }
+            Text(summary).foregroundStyle(.secondary).task(id: export.key) { await export.measure() }
 
             Picker("Format", selection: $export.options.format) {
                 FormatLabel(name: "Web page", detail: "Looks like the conversation and opens in any browser.").tag(ExportOptions.Format.webPage)
@@ -53,6 +54,7 @@ private struct ExportChoices: View {
                 Toggle("Photos, videos and files", isOn: $export.options.includesMedia)
                 Toggle("Items deleted in the Messages app", isOn: $export.options.includesDeleted)
                 Toggle("Phone numbers and email addresses", isOn: $export.options.includesAddresses)
+                if export.item == nil { Toggle("Spam", isOn: $export.includesSpam) }
             }
 
             Label("An export is not encrypted. Anyone who can open the folder can read it.", systemImage: "lock.open")

@@ -13,10 +13,11 @@ Message Archiver keeps a **permanent, encrypted copy of your Mac's Messages hist
 ## What it does
 - **Archives by itself** from the menu bar: every 15 minutes, after sleep and at login. Later checks only add. Nothing in the archive is removed by one.
 - **Keeps what Messages drops:** deleted messages, unsent messages it saw in time, and earlier versions of edited ones.
-- **Shows it like a chat:** replies, reactions, photos and files, with search across everything.
+- **Shows it like a chat:** replies, reactions, photos, voice messages and calls in one timeline. Search everything by word, person, date or type.
+- **Tells you when a chat is safe to delete** from Messages: archived, files saved, and in a verified backup.
 - **Sorts senders** into Personal, Work, Services, Security and your own categories, and separates spam texts and calls.
 - **Merges** chats that belong to one person, and separates them again.
-- **Exports** a chat as a web page, PDF or JSON.
+- **Exports** one chat, or everything, as a web page, PDF or JSON.
 - **Backs up**, encrypted, to a drive, a network share or iCloud Drive, and restores with only your recovery key.
 - **Locks** behind Touch ID or your Mac password, while checks keep running.
 
@@ -42,7 +43,7 @@ The app is signed with a Developer ID and checked by Apple's notary service, so 
 App Store apps must run in Apple's sandbox, which keeps them away from the Messages database. Reading that database is the whole point of this app, so it is released here instead, free, with its source code public.
 
 ## Privacy
-No account, no analytics, no ads, and the app makes no network connections of its own. The archive is encrypted on disk. [What it reads and stores](docs/Privacy.md).
+No account, no analytics and no ads. The app makes no network connections of its own, unless you turn on the daily look for new versions. The archive is encrypted on disk. [What it reads and stores](docs/Privacy.md).
 
 ## Build it yourself
 ```bash

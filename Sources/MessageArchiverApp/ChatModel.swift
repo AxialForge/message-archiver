@@ -8,6 +8,9 @@ final class ChatModel {
     let item: ConversationItem
     private(set) var rows: [MessageRow] = []
     private(set) var details: Archive.Details?
+    private(set) var safety: SafetyReport.Facts?
+    /// Calls after the last message.
+    private(set) var lastCalls: [CallItem] = []
     private(set) var problem: String?
     private(set) var isLoaded = false
     /// A search result to point out.
@@ -47,12 +50,15 @@ final class ChatModel {
     @ObservationIgnored private let reader: ArchiveReader
     @ObservationIgnored private let names: NameBook
     @ObservationIgnored private var gaps: [Gap] = []
+    /// With this person, oldest first.
+    @ObservationIgnored private var calls: [CallItem]
     @ObservationIgnored private var hasOlder = true
     @ObservationIgnored private var hasNewer = false
     @ObservationIgnored private var isLoading = false
     private static let pageSize = 100, margin = 25
 
-    init(item: ConversationItem, reader: ArchiveReader, names: NameBook) {
+    init(item: ConversationItem, calls: [CallItem], reader: ArchiveReader, names: NameBook) {
+        self.calls = calls.sorted { $0.startedAt < $1.startedAt }
         self.item = item
         self.reader = reader
         self.names = names
@@ -74,15 +80,18 @@ final class ChatModel {
                 hasOlder = page.count == Self.pageSize
                 rows = marked(page, after: nil)
             }
+            findLastCalls()
             details = try await reader.details(of: item.id)
+            safety = try await reader.safetyFacts(of: item.id)
         } catch { problem = "\(error)"; (hasOlder, hasNewer) = (false, false) }
         isLoaded = true
         await settle()
     }
 
     /// Reads the loaded messages again after a check: new ones, edits, reactions and files that arrived.
-    func refresh() async {
+    func refresh(calls: [CallItem]) async {
         while isLoading { try? await Task.sleep(for: .milliseconds(50)) }
+        self.calls = calls.sorted { $0.startedAt < $1.startedAt }
         guard let first = rows.first, let last = rows.last else { return await open() }
         isLoading = true
         defer { isLoading = false }
@@ -98,7 +107,9 @@ final class ChatModel {
             }
             fresh = marked(fresh, after: nil)
             if fresh != rows { rows = fresh }
+            findLastCalls()
             details = try await reader.details(of: item.id)
+            safety = try await reader.safetyFacts(of: item.id)
         } catch { problem = "\(error)" }
     }
 
@@ -137,6 +148,7 @@ final class ChatModel {
         do {
             let page = try await load(.after(last.message.cursor))
             hasNewer = page.count == Self.pageSize
+            defer { findLastCalls() }
             if isAtBottom { hold(last.id, at: 1) }
             if !page.isEmpty { rows += marked(page, after: last) }
         } catch { problem = "\(error)"; hasNewer = false }
@@ -150,10 +162,18 @@ final class ChatModel {
         try await reader.page(page, of: item.id, isGroup: item.isGroup, names: names, limit: Self.pageSize)
     }
 
+    private func findLastCalls() {
+        let end = rows.last?.message.sentAt ?? .min
+        lastCalls = hasNewer ? [] : calls.filter { $0.startedAt >= end }
+    }
+
     private func marked(_ page: [MessageRow], after previous: MessageRow?) -> [MessageRow] {
         var out = page, before = previous?.message.sentAt
         for i in out.indices {
             let at = out[i].message.sentAt
+            // Before the first loaded message there may be more to load. Then its calls are not known yet.
+            let start = before ?? (hasOlder ? at : .min)
+            out[i].calls = calls.filter { $0.startedAt >= start && $0.startedAt < at }
             let sameDay = before.map { Calendar.current.isDate(Date(ms: $0), inSameDayAs: Date(ms: at)) } ?? false
             out[i].day = sameDay ? nil : Format.day(at)
             out[i].gap = before.flatMap { b in gaps.first { b < $0.to && at >= $0.to } }.map {

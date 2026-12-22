@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0, beta
+- A shield on each chat shows if it is safe to delete from Messages, and what is missing if not
+- Calls appear between the messages of a chat, and voice messages play in place
+- Search by person, date and type, and a gallery of all media
+- Export everything at once, with the call log as a table
+- An optional daily look for new versions, off by default
+- When people without a name are exported together, each keeps one number everywhere
+
 ## 0.9.0, beta
 First public release.
 

@@ -80,6 +80,7 @@ private struct DestinationSection: View {
                 Text("Runs by itself when this Mac is on power and the place can be reached.")
             }
             LabeledContent("Last backup") { Text(destination.lastSuccess.map { Format.moment(Int64($0.timeIntervalSince1970 * 1000)) } ?? "Not yet") }
+            if destination.lastSuccess != nil { LabeledContent("Last verified") { Text(destination.verifiedAt.map { Format.moment(Int64($0.timeIntervalSince1970 * 1000)) } ?? "Not yet") } }
             if let contents, contents.size > 0 { LabeledContent("Size") { Text(contents.size.formatted(.byteCount(style: .file))) } }
             if let n = contents?.waitingForUpload, n > 0 { LabeledContent("iCloud") { Text("\(Format.count(n, "file", "files")) still uploading") } }
             if let problem = destination.problem { Text(problem).foregroundStyle(Palette.warningText).textSelection(.enabled) }

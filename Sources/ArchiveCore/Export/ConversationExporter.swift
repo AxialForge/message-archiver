@@ -59,7 +59,8 @@ public final class ConversationExporter {
     private let conversation: Int64
     private let options: ExportOptions
     private let nameFor: (String) -> String?
-    private var numbered: [String: String] = [:]
+    private var titled: [String: String] = [:]
+    private let people: UnnamedPeople
     /// Called now and then with messages done and messages in all.
     public var progress: (Int, Int) -> Void = { _, _ in }
     public var isCancelled: () -> Bool = { false }
@@ -68,7 +69,14 @@ public final class ConversationExporter {
     var now = Date()
     var timeZone = TimeZone.current
 
-    public init(archive: Archive, conversation: Int64, options: ExportOptions, nameFor: @escaping (String) -> String? = { _ in nil }) {
+    /// `known` saves looking the conversation up again, when many are exported.
+    private let known: Archive.Conversation?
+    private(set) var title = ""
+
+    public init(archive: Archive, conversation: Int64, options: ExportOptions, known: Archive.Conversation? = nil, people: UnnamedPeople = UnnamedPeople(),
+                nameFor: @escaping (String) -> String? = { _ in nil }) {
+        self.people = people
+        self.known = known
         self.archive = archive
         self.conversation = conversation
         self.options = options
@@ -76,16 +84,17 @@ public final class ConversationExporter {
     }
 
     public func run(into parent: URL) throws -> Result {
-        guard let chat = try archive.conversations().first(where: { $0.id == conversation }) else { throw ArchiveError.noSuchConversation(conversation) }
+        guard let chat = try known ?? archive.conversations().first(where: { $0.id == conversation }) else { throw ArchiveError.noSuchConversation(conversation) }
         let handles = chat.participants.isEmpty ? chat.addresses : chat.participants
         // With one person, the conversation's own title already says who it is.
-        if !chat.isGroup, !options.includesAddresses, let name = chat.title { for h in handles { numbered[h] = name } }
-        let people = handles.map(label), title = chat.title ?? people.joined(separator: ", ")
+        if !chat.isGroup, !options.includesAddresses, let name = chat.title { for h in handles { titled[h] = name } }
+        let labels = handles.map(label), title = chat.title ?? labels.joined(separator: ", ")
+        self.title = title
         var notes: [String] = []
         if options.from != nil || options.to != nil { notes.append("Only part of the conversation, by date.") }
         if !options.includesDeleted { notes.append("Items deleted or unsent in Messages are left out.") }
         if !options.includesMedia { notes.append("Photos, videos and files are left out.") }
-        let listed = options.includesAddresses ? zip(people, handles).map { $0 == $1 ? $0 : "\($0) (\($1))" } : people
+        let listed = options.includesAddresses ? zip(labels, handles).map { $0 == $1 ? $0 : "\($0) (\($1))" } : labels
         let header = Header(title: title, people: listed, exportedAt: now, notes: notes)
 
         let name = Archive.safeName(title, limit: 60)
@@ -143,11 +152,7 @@ public final class ConversationExporter {
     private func includes(_ m: Archive.Message) -> Bool { options.includesDeleted || (m.deletedSeenAt == nil && m.unsentAt == nil) }
 
     private func label(_ handle: String) -> String {
-        if let name = nameFor(handle) { return name }
-        if options.includesAddresses { return handle }
-        if let known = numbered[handle] { return known }
-        numbered[handle] = "Person \(Set(numbered.values).count + 1)"
-        return numbered[handle]!
+        nameFor(handle) ?? titled[handle] ?? (options.includesAddresses ? handle : people.name(for: handle))
     }
 
     private func item(_ m: Archive.Message, folder: URL, isGroup: Bool) throws -> Item {
@@ -229,6 +234,18 @@ public final class ConversationExporter {
     }
 }
 
+/// "Person 1", "Person 2" and so on for people without a name. Shared by all parts of one export,
+/// so one person is called the same everywhere and two people never share a number.
+public final class UnnamedPeople {
+    private var names: [String: String] = [:]
+    public init() {}
+    func name(for handle: String) -> String {
+        let key = Archive.senderKey(handle)
+        if names[key] == nil { names[key] = "Person \(names.count + 1)" }
+        return names[key]!
+    }
+}
+
 protocol ExportWriter {
     var fileName: String { get }
     func add(_ item: ConversationExporter.Item) throws
@@ -276,7 +293,10 @@ extension Archive {
         return trimmed.isEmpty ? "file" : trimmed.hasPrefix(".") && !hasPrefix ? "_" + trimmed : trimmed
     }
 
-    public struct ExportEstimate: Equatable, Sendable { public let messages, mediaFiles: Int, mediaBytes: Int64 }
+    public struct ExportEstimate: Equatable, Sendable {
+        public let messages, mediaFiles: Int, mediaBytes: Int64
+        public init(messages: Int, mediaFiles: Int, mediaBytes: Int64) { (self.messages, self.mediaFiles, self.mediaBytes) = (messages, mediaFiles, mediaBytes) }
+    }
 
     public func exportEstimate(of conversation: Int64, _ o: ExportOptions) throws -> ExportEstimate {
         let from = "FROM message m JOIN address a USING (chat_key) "

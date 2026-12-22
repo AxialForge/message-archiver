@@ -6,19 +6,26 @@ extension Archive {
     public struct MediaItem: Equatable, Sendable, Identifiable {
         public let attachment: Attachment
         public let sentAt: Int64
+        public let conversation: Int64
         public var id: Int64 { attachment.id }
     }
 
     /// Newest first.
     public func media(in conversation: Int64, limit: Int = 200, offset: Int = 0) throws -> [MediaItem] {
+        try media(where: "a.conversation_id = ?", [.int(conversation)], limit: limit, offset: offset)
+    }
+
+    func media(where condition: String, _ values: [SQLValue], limit: Int, offset: Int) throws -> [MediaItem] {
         let found = try db.rows("""
-            SELECT t.id, m.sent_at FROM attachment t JOIN message m ON m.guid = t.message_guid JOIN address a USING (chat_key)
-            WHERE a.conversation_id = ? AND t.name NOT LIKE '%.pluginPayloadAttachment' ORDER BY m.sent_at DESC, t.id DESC LIMIT \(limit) OFFSET \(offset)
-            """, [.int(conversation)]) { (id: $0.int(0), sentAt: $0.int(1)) }
+            SELECT t.id, m.sent_at, a.conversation_id FROM attachment t JOIN message m ON m.guid = t.message_guid JOIN address a USING (chat_key)
+            WHERE \(condition) AND t.name NOT LIKE '%.pluginPayloadAttachment' ORDER BY m.sent_at DESC, t.id DESC LIMIT \(limit) OFFSET \(offset)
+            """, values) { (id: $0.int(0), sentAt: $0.int(1), conversation: $0.int(2)) }
         return try found.compactMap { row in
-            try attachments("id = ?", [.int(row.id)]).first.map { MediaItem(attachment: $0, sentAt: row.sentAt) }
+            try attachments("id = ?", [.int(row.id)]).first.map { MediaItem(attachment: $0, sentAt: row.sentAt, conversation: row.conversation) }
         }
     }
+
+    public func firstMessageAt() throws -> Int64? { try db.first("SELECT MIN(sent_at) FROM message WHERE sent_at > 0") { $0.optionalInt(0) } ?? nil }
 
     public struct Details: Equatable, Sendable {
         public let firstMessageAt: Int64?

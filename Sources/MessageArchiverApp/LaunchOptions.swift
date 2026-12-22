@@ -15,6 +15,8 @@ struct LaunchOptions: Sendable {
     let fakesUnlock: Bool
     /// Where the export folder chooser opens, for tests.
     let exportFolder: String?
+    /// A file to read instead of asking GitHub, for tests.
+    let releaseInfo: String?
 
     static let current = LaunchOptions(arguments: CommandLine.arguments)
 
@@ -27,6 +29,7 @@ struct LaunchOptions: Sendable {
         keyFile = value("--key-file")
         home = value("--home")
         exportFolder = value("--export-to")
+        releaseInfo = value("--release-info")
         fakesUnlock = value("--key-file") != nil && arguments.contains("--fake-unlock")
         startsInBackground = arguments.contains("--background")
     }

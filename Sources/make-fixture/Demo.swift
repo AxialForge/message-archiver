@@ -50,6 +50,9 @@ func makeDemo(at folder: URL, withLongChat: Bool) throws {
     try f.message("M12", in: m, from: maya, text: "https://example.com/shelves")
     try f.attachment("P4", on: "M12", name: "6F1D.pluginPayloadAttachment", mime: "", data: Data(count: 900))
 
+    try f.message("M13", in: m, from: maya, text: "\u{FFFC}")
+    try f.attachment("P5", on: "M13", name: "Audio Message.wav", mime: "audio/wav", data: tone(seconds: 4))
+
     // The same person by email: a merge suggestion, once contacts.json is read.
     let mail = try f.chat("maya@example.com")
     try f.message("E1", in: mail, from: "maya@example.com", text: "New phone, texting from my laptop")
@@ -91,6 +94,18 @@ func makeDemo(at folder: URL, withLongChat: Bool) throws {
     try JSONEncoder().encode([maya: "Maya Torres", "maya@example.com": "Maya Torres", dad: "Dad", sam: "Sam Reyes", priya: "Priya Shah", "+12165550190": "Example Wireless Inc."])
         .write(to: folder.appendingPathComponent("contacts.json"))
     print("Demo chats in \(folder.path)")
+}
+
+/// A soft beep, as a WAV file.
+private func tone(seconds: Int) -> Data {
+    let rate = 8000, count = rate * seconds
+    var d = Data()
+    func put(_ v: Int, _ bytes: Int) { for i in 0..<bytes { d.append(UInt8(truncatingIfNeeded: v >> (8 * i))) } }
+    d += Data("RIFF".utf8); put(36 + count * 2, 4); d += Data("WAVEfmt ".utf8)
+    put(16, 4); put(1, 2); put(1, 2); put(rate, 4); put(rate * 2, 4); put(2, 2); put(16, 2)
+    d += Data("data".utf8); put(count * 2, 4)
+    for i in 0..<count { put(Int(1500 * sin(Double(i) * 2 * .pi * 440 / Double(rate))), 2) }
+    return d
 }
 
 /// An uncompressed BMP, so no image library is needed.

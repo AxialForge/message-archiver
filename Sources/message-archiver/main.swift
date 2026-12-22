@@ -18,6 +18,7 @@ message-archiver <command> [options]
                          make a restore point in that folder, encrypted
   restore <backup> <new folder>
                          needs only the backup and the recovery key (in --key-file)
+  export-all <folder>    every chat and the call log, not encrypted
   merge <from> <into>    join two conversations
   split <address>        undo a merge for one address
   verify                 check every stored file
@@ -140,6 +141,12 @@ do {
         let r = try ConversationExporter(archive: archive, conversation: number(0), options: o).run(into: out)
         print("\(r.messages) messages and \(r.mediaFiles) files written to \(r.folder.path). They are not encrypted.")
         if r.missingFiles > 0 { print("\(r.missingFiles) files are not in the archive yet.") }
+    case "export-all":
+        guard let target = rest.first, let format = ["web": ExportOptions.Format.webPage, "pdf": .pdf, "json": .json][options["--format"] ?? "web"] else { fail(usage) }
+        var o = ExportOptions()
+        (o.format, o.includesAddresses) = (format, true)
+        let r = try ArchiveExporter(archive: archive, options: o).run(into: URL(fileURLWithPath: target))
+        print("\(r.messages) messages and \(r.mediaFiles) files written to \(r.folder.path). They are not encrypted.")
     case "backup":
         guard let target = rest.first else { fail(usage) }
         let r = try BackupRunner(archive: archive, into: URL(fileURLWithPath: target), style: options["--packs"] == nil ? .files : .packs).run()

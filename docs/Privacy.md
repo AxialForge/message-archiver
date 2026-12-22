@@ -1,6 +1,8 @@
 # Privacy
 
-Message Archiver has no account, no analytics and no ads. It makes no network connections of its own. The authors never see your data.
+Message Archiver has no account, no analytics and no ads. The authors never see your data.
+
+**Network:** the app makes no connections of its own, with one exception that is off until you turn it on. **Look for new versions** asks GitHub once a day for the latest version number. GitHub sees your internet address and that the request comes from this app, as with any website. Nothing about you, your Mac or your archive is sent.
 
 ## What it reads
 | What | Why |
@@ -19,6 +21,7 @@ Message Archiver has no account, no analytics and no ads. It makes no network co
 
 ## What is not encrypted
 - **Exports.** Anyone who can open the folder can read them.
+- **Voice messages** play from memory and are not written to disk.
 - **Files you open** from a chat are decrypted to a private temporary folder. It is emptied when the app locks, when you close the window and when you quit.
 - **Messages itself.** The app does not change how Apple stores your messages. Turn on FileVault to protect them.
 

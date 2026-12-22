@@ -13,14 +13,15 @@
 On your iPhone, set Settings > Apps > Messages > Audio Messages > Expire to **Never**. Otherwise voice messages can disappear two minutes after you play them, before a check sees them.
 
 ## Before you delete anything
-Message Archiver is there so you can delete chats without losing them. Check these four things first:
+Open the chat in Message Archiver and click the **shield** in the toolbar. It turns green only when all of this is true:
 
-1. Home says **Archived through** a time after the last message you want to keep.
-2. Home shows **no files "not on this Mac"** for that chat. Those exist only in iCloud. Open the chat in Messages and scroll through it to download them, then click **Check Now**.
-3. You have opened that chat in Message Archiver and it looks right.
-4. You have a **verified backup** on another drive.
+1. **Messages archived:** a check in the last day finished well, and nothing in the chat is newer than it.
+2. **Files saved:** no photo, video or file is missing. Files that are "not on this Mac" exist only in iCloud. Open the chat in Messages and scroll through it to download them, then click **Check Now**.
+3. **In a verified backup:** a backup on another disk was made after the last change to the chat, and you clicked **Verify** in the last 30 days.
 
-Deleting a chat in Messages deletes it on your iPhone and other devices too.
+Also look at the chat yourself. The shield can only judge what has reached this Mac. If Messages is still syncing, it cannot know what is missing.
+
+Deleting a chat in Messages deletes it on your iPhone and other devices too. It cannot be put back into Messages.
 
 ## Checks
 The app checks every 15 minutes, after sleep and at login. You can change this in Settings, or pause it from the menu bar. Closing the window does not stop it. **Quit** does.
@@ -33,6 +34,15 @@ The app checks every 15 minutes, after sleep and at login. You can change this i
 Contacts and people you have replied to go to **Personal**. Companies, short codes and toll-free numbers go to **Services**, and login codes to **Security**. Everything the app is unsure about is under **Uncategorized**. Right-click a chat or call to move it. Your choice wins, and covers both texts and calls from that sender.
 
 **Spam** starts with what Messages, your iPhone or your carrier flagged. Contacts and people you have written to or called are never put there by the app.
+
+## Finding things
+Type in the search field to search every chat. The **filter** button next to it narrows the search to photos, videos, voice messages, files or links, to one sender, or to certain days. It also works without any words. **Media** in the sidebar shows the photos and files of all chats together, without spam.
+
+## Getting everything out
+**File > Export Everything** writes each chat into its own folder, with the call log as a table. You do not need this app to read it. It is not encrypted.
+
+## New versions
+The app does not look for new versions unless you turn that on in Settings. Then it asks GitHub once a day and tells you on Home. It never downloads or installs anything by itself.
 
 ## Backups
 Add a drive, network share or iCloud Drive under **Backup**. Backups run by themselves when the Mac is on power and the place can be reached.

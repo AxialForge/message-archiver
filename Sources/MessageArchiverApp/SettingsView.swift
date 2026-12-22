@@ -25,7 +25,16 @@ struct SettingsView: View {
                 }
                 ReminderRow()
             }
-            Section("Archive") { LabeledContent("Location") { Text(model.folder.path).textSelection(.enabled) } }
+            Section("Archive") {
+                LabeledContent("Location") { Text(model.folder.path).textSelection(.enabled) }
+                LabeledContent {
+                    Button("Export…", action: model.exportEverything)
+                } label: {
+                    Text("Export everything")
+                    Text("Every chat and the call log, readable without this app. Not encrypted.")
+                }
+            }
+            UpdateSection()
         }
         .formStyle(.grouped)
         .navigationTitle("Settings").navigationSubtitle("")
@@ -58,6 +67,28 @@ private struct SecuritySection: View {
             RecoveryKeyRow()
         } header: { Text("Security") } footer: {
             Label("Checks keep running while locked. Only seeing the messages needs you.", systemImage: "arrow.triangle.2.circlepath").formFooter()
+        }
+    }
+}
+
+private struct UpdateSection: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var updates = model.updates
+        Section {
+            Toggle(isOn: $updates.isOn) {
+                Text("Look for new versions")
+                Text("Asks GitHub once a day. This is the only time the app goes online by itself.")
+            }
+            if updates.isOn {
+                LabeledContent("This is version \(UpdateModel.current)") {
+                    if let new = updates.found { Link("Version \(new.version) is available", destination: new.page) }
+                    else if let problem = updates.problem { Text(problem) } else if updates.isLooking { ProgressView().controlSize(.small) } else { Text("No newer version found") }
+                }
+            }
+        } header: { Text("Updates") } footer: {
+            Text("GitHub sees your internet address, as with any website. Nothing about you or your archive is sent. Nothing is downloaded or installed by itself.").formFooter()
         }
     }
 }

@@ -1,5 +1,6 @@
 import AppKit
 import ArchiveCore
+import AVFoundation
 import ImageIO
 import UniformTypeIdentifiers
 
@@ -33,6 +34,22 @@ actor MediaReader {
         else { return nil }
         cache.setObject(image, forKey: file.sha256 as NSString, cost: image.bytesPerRow * image.height)
         return image
+    }
+
+    /// The whole file, for playing. Voice messages are small, so anything large is not one.
+    func audio(_ a: Archive.Attachment) -> Data? {
+        guard let file = a.files.first, file.size <= 50_000_000 else { return nil }
+        var data = Data()
+        return (try? archive.media.read(file.sha256) { data.append($0) }) == nil ? nil : data
+    }
+
+    private var lengths: [Int64: Double] = [:]
+    /// Nil if this Mac cannot play it.
+    func audioLength(_ a: Archive.Attachment) -> Double? {
+        if let known = lengths[a.id] { return known }
+        guard !Task.isCancelled, let data = audio(a), let player = try? AVAudioPlayer(data: data), player.duration > 0 else { return nil }
+        lengths[a.id] = player.duration
+        return player.duration
     }
 
     /// Writes decrypted copies to a private temporary folder and returns them.

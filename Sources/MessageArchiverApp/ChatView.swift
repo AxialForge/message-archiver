@@ -91,6 +91,7 @@ private struct MessageList: View {
                                 return f.maxY > 0 && f.minY < window ? .init(y: f.minY, height: f.height, window: window) : nil
                             } action: { chat.frames[row.id] = $0 }
                     }
+                    ForEach(chat.lastCalls) { CallLine(call: $0) }
                 }
                 .padding(.horizontal, 24).padding(.vertical, 20)
                 .onGeometryChange(for: Edges.self) {
@@ -116,6 +117,7 @@ private struct MessageRowView: View {
 
     var body: some View {
         VStack(spacing: 8) {
+            ForEach(row.calls) { CallLine(call: $0) }
             if let gap = row.gap {
                 Text(gap).font(.system(size: 13)).multilineTextAlignment(.center).foregroundStyle(Palette.warningText)
                     .padding(.horizontal, 14).padding(.vertical, 8).background(Palette.warning, in: .rect(cornerRadius: 8)).frame(maxWidth: 440)
@@ -222,6 +224,8 @@ private struct DetailsView: View {
                     line("Deleted from Messages, kept here", d.deletedButKept.formatted())
                 }
                 .font(.system(size: 14)).frame(maxWidth: .infinity, alignment: .leading).padding(24)
+                SafetyDetails(chat: chat).padding(18).frame(maxWidth: 520, alignment: .leading).background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 10))
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 24).padding(.bottom, 24)
             }
         }
     }

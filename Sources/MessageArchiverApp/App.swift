@@ -18,6 +18,7 @@ struct MessageArchiverApp: App {
                 Button("Open Archive", action: delegate.openWindow).keyboardShortcut("0")
                 CheckNowCommand(model: delegate.model)
                 ExportCommand(model: delegate.model)
+                Button("Export Everything…") { delegate.model.exportEverything() }.disabled(delegate.model.phase != .ready || delegate.model.lock.isLocked || delegate.model.export != nil)
                 LockCommand(model: delegate.model)
             }
             CommandMenu("Conversation") { ConversationCommands().environment(delegate.model) }
@@ -251,6 +252,7 @@ struct MainView: View {
             case .home: HomeView()
             case .conversations: ConversationsView()
             case .calls: CallsView()
+            case .media: GalleryView()
             case .merge: MergeView()
             case .backup: BackupView()
             case .settings: SettingsView()

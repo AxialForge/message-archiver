@@ -8,13 +8,14 @@ import Observation
 final class AppModel {
     enum Phase: Equatable { case starting, setup, recovery(String), needsKey, failed(String), ready }
     enum Section: String, CaseIterable, Identifiable {
-        case home = "Home", conversations = "Conversations", calls = "Calls", merge = "Merge", backup = "Backup", settings = "Settings"
+        case home = "Home", conversations = "Conversations", calls = "Calls", media = "Media", merge = "Merge", backup = "Backup", settings = "Settings"
         var id: Self { self }
         var symbol: String {
             switch self {
             case .home: "house"
             case .conversations: "bubble.left.and.bubble.right"
             case .calls: "phone"
+            case .media: "photo.on.rectangle.angled"
             case .merge: "arrow.triangle.merge"
             case .backup: "externaldrive.badge.timemachine"
             case .settings: "gearshape"
@@ -91,6 +92,10 @@ final class AppModel {
     /// Conversations waiting for a yes in the merge sheet.
     var mergeRequest: [ConversationItem]?
     var query = ""
+    /// Narrows the search, also without words.
+    var choices = SearchChoices()
+    let voice = VoicePlayer()
+    let updates = UpdateModel(options: LaunchOptions.current)
     var sort = Archive.Sort.recent
     private(set) var folder = LaunchOptions.current.archiveFolder
 
@@ -160,8 +165,10 @@ final class AppModel {
 
     /// Locking drops what was read, so nothing private is left behind the lock screen.
     private func forgetContent() {
+        voice.stop()
         lastChat = chat?.item.id
         selection = []
+        choices = SearchChoices()
         chat = nil
         library = Library()
         (hits, query, openProblem, actionProblem, mergeRequest, labelEdit) = ([], "", nil, nil, nil, nil)
@@ -176,7 +183,7 @@ final class AppModel {
 
     private func loadContent() async {
         await refresh()
-        await chat?.refresh()
+        await refreshChat()
         if !hasNames {
             hasNames = true
             await loadNames()
@@ -203,6 +210,7 @@ final class AppModel {
     }
 
     func windowClosed() {
+        voice.stop()
         isWindowOpen = false
         lock.cancel()
         lock.handle(.windowClosed)
@@ -312,11 +320,12 @@ final class AppModel {
 
     func search() async {
         let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let reader, !text.isEmpty else { hits = []; isSearching = false; return }
+        let choices = choices
+        guard let reader, !text.isEmpty || choices.isActive else { hits = []; isSearching = false; return }
         isSearching = true
         // Wait for a pause in typing.
         guard (try? await Task.sleep(for: .milliseconds(200))) != nil else { return }
-        let found = (try? await reader.search(text)) ?? []
+        let found = (try? await reader.search(text, choices, names: names)) ?? []
         if !Task.isCancelled, !lock.isLocked { hits = found; isSearching = false }
     }
 
@@ -335,6 +344,7 @@ final class AppModel {
     func show(conversation id: Int64, at guid: String? = nil) {
         guard let item = conversations.first(where: { $0.id == id }) else { return }
         query = ""
+        choices = SearchChoices()
         if !labelFilter.includes(item.label) { labelFilter = .all }
         if !scope.includes(item.category) { scope = item.category == .spam ? .spam : .all }
         section = .conversations
@@ -344,7 +354,8 @@ final class AppModel {
 
     private func open(conversation id: Int64, at guid: String? = nil, force: Bool = false) {
         guard !lock.isLocked, let reader, let item = conversations.first(where: { $0.id == id }), force || guid != nil || chat?.item.id != id else { return }
-        let model = ChatModel(item: item, reader: reader, names: names)
+        voice.stop()
+        let model = ChatModel(item: item, calls: calls(with: item), reader: reader, names: names)
         chat = model
         Task { await model.open(at: guid) }
     }
@@ -356,6 +367,23 @@ final class AppModel {
         guard !address.isEmpty else { return nil }
         let key = Archive.senderKey(address)
         return conversations.first { !$0.isGroup && $0.addresses.contains { Archive.senderKey($0) == key } }?.id
+    }
+
+    /// Calls with the person of a chat, from any number on their contact card.
+    private func calls(with item: ConversationItem) -> [CallItem] {
+        guard !item.isGroup else { return [] }
+        let keys = Set(item.addresses.map(Archive.senderKey)), cards = Set(item.addresses.compactMap(names.card(for:)))
+        return library.calls.filter { c in !c.address.isEmpty && (keys.contains(Archive.senderKey(c.address)) || names.card(for: c.address).map(cards.contains) == true) }
+    }
+
+    private func refreshChat() async {
+        guard let chat else { return }
+        await chat.refresh(calls: calls(with: conversations.first { $0.id == chat.item.id } ?? chat.item))
+    }
+
+    func gallery(_ kind: SearchFilter.Kind?, offset: Int) async -> [Archive.MediaItem] {
+        guard !lock.isLocked, let reader else { return [] }
+        return (try? await reader.gallery(kind, without: conversations.filter { $0.category == .spam }.map(\.id), offset: offset)) ?? []
     }
 
     var selectedConversations: [ConversationItem] {
@@ -408,9 +436,18 @@ final class AppModel {
     }
 
     func exportOpenChat() {
-        guard !lock.isLocked, export == nil, section == .conversations, let reader, let chat else { return }
-        let folder = folder, options = options
-        export = ExportModel(item: chat.item, firstMessageAt: chat.details?.firstMessageAt, reader: reader, names: names) {
+        guard section == .conversations, let chat else { return }
+        startExport(of: chat.item, from: chat.details?.firstMessageAt)
+    }
+
+    func exportEverything() {
+        Task { startExport(of: nil, from: (try? await reader?.firstMessageAt()) ?? nil) }
+    }
+
+    private func startExport(of item: ConversationItem?, from first: Int64?) {
+        guard !lock.isLocked, phase == .ready, export == nil, latestExport?.isRunning != true, let reader else { return }
+        let folder = folder, options = options, spam = Set(conversations.filter { $0.category == .spam }.map(\.id))
+        export = ExportModel(item: item, firstMessageAt: first, spam: spam, reader: reader, names: names) {
             try Archive.open(at: folder, keyStore: options.keyStore)
         }
     }
@@ -434,6 +471,7 @@ final class AppModel {
         if canCopyWaiting || settings.schedule.isDue(after: latest, now: now) { await check(trigger: trigger) }
         // After the check, so a backup has the latest.
         backup.runIfDue(folder: folder)
+        updates.lookIfDue()
     }
 
     private var postponesLargeFiles: Bool { !settings.copiesLargeMediaOnBattery && Power.isOnBattery }
@@ -469,7 +507,7 @@ final class AppModel {
         if lastAttempt?.succeeded == true { await bookReminder() }
         if isWindowOpen, hasNews || trigger == "manual" {
             await refresh()
-            await chat?.refresh()
+            await refreshChat()
         }
     }
 

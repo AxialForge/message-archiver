@@ -36,6 +36,8 @@ struct BackupDestination: Codable, Identifiable, Equatable {
     var lastTry: Date?
     var problem: String?
     var hasWarned = false
+    /// When the whole backup was last read back without a problem.
+    var verifiedAt: Date?
 
     /// Never brings up a password question or connects a share by itself.
     var url: URL {
@@ -131,6 +133,11 @@ final class BackupModel {
         return disk(d.url).map { $0.isEqual(disk(archive)) } ?? false
     }
 
+    /// For the question whether a chat can be deleted.
+    func places(archive: URL) -> [SafetyReport.Backup] {
+        destinations.map { SafetyReport.Backup(name: $0.name, startedAt: $0.lastSuccess, verifiedAt: $0.verifiedAt, isOnSameDisk: isSameDisk($0, as: archive)) }
+    }
+
     // MARK: Running
 
     /// Called by the same timer as the checks. Quietly waits for drives that are not there.
@@ -169,7 +176,7 @@ final class BackupModel {
         running = Running(id: id, work: .verify, done: 0)
         stop.clear()
         defer { running = nil }
-        let options = options, url = d.url, stop = stop
+        let options = options, url = d.url, stop = stop, started = Date()
         do {
             verified[id] = try await Task.detached(priority: .utility) { [weak self] in
                 let set = try BackupSet(at: url)
@@ -179,7 +186,8 @@ final class BackupModel {
                 r.progress = { done, total in Task { @MainActor in self?.report(Double(done) / Double(max(total, 1))) } }
                 return try r.verify()
             }.value
-        } catch is Cancelled {} catch { verified[id] = ["\(error)"] }
+            change(id) { $0.verifiedAt = self.verified[id]?.isEmpty == true ? started : nil }
+        } catch is Cancelled {} catch { verified[id] = ["\(error)"]; change(id) { $0.verifiedAt = nil } }
     }
 
     private func report(_ done: Double) { running?.done = done }
