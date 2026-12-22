@@ -84,6 +84,11 @@ public struct BackupSet: Equatable, Sendable {
         .sorted { ($0.createdAt, $0.name) > ($1.createdAt, $1.name) }
     }
 
+    /// The newest one that reads back as it was written.
+    func newestWhole() -> Snapshot? { snapshots().first { (try? Files.hash(database(of: $0))) == $0.sha256 } }
+
+    var isReachable: Bool { FileManager.default.fileExists(atPath: folder.path) }
+
     func database(of s: Snapshot) -> URL { snapshotsFolder.appendingPathComponent(s.name + ".db") }
 
     func names(in folder: URL, ending: String) -> [String] {

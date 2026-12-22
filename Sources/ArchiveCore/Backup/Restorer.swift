@@ -9,7 +9,8 @@ public final class Restorer {
     /// Throws `wrongKey` right away if the key does not belong to this backup.
     public init(_ set: BackupSet, key: MasterKey) throws {
         (self.set, self.key) = (set, key)
-        if let newest = set.snapshots().first { _ = try open(set.database(of: newest)) }
+        // A damaged restore point looks just like a wrong key, so the first whole one decides.
+        if let whole = set.newestWhole() { _ = try open(set.database(of: whole)) }
     }
 
     private func open(_ url: URL) throws -> Database {
@@ -31,8 +32,7 @@ public final class Restorer {
     /// `folder` must not exist yet. Every restored file is decrypted once to prove it is whole.
     public func restore(_ s: BackupSet.Snapshot, to folder: URL) throws -> Result {
         guard !FileManager.default.fileExists(atPath: folder.path) else { throw ArchiveError.archiveExists(folder.path) }
-        let work = folder.deletingLastPathComponent().appendingPathComponent(folder.lastPathComponent + " (unfinished)")
-        guard !FileManager.default.fileExists(atPath: work.path) else { throw ArchiveError.archiveExists(work.path) }
+        let work = folder.deletingLastPathComponent().appendingPathComponent(folder.lastPathComponent + " (unfinished \(UUID().uuidString.prefix(8)))")
         do { try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700]) } catch { throw ArchiveError.cannotWrite(work.path) }
         do {
             let target = work.appendingPathComponent("archive.db")
@@ -75,6 +75,8 @@ public final class Restorer {
             } catch let e as ArchiveError {
                 // One bad file must not cost the rest. A full disk must stop it.
                 if case .cannotWrite = e { throw e }
+                // So must a drive that is no longer there. Everything after this would count as lost.
+                guard set.isReachable else { throw ArchiveError.unreachable(set.folder.path) }
                 try? FileManager.default.removeItem(at: target)
                 lost += 1
             }

@@ -38,6 +38,10 @@ public struct MediaStore {
         nameKey = key.derive("media-name")
     }
 
+    /// The same archive's files in another folder, such as its backup. Only for reading.
+    func reading(at other: URL) -> MediaStore { MediaStore(root: other, contentKey: contentKey, nameKey: nameKey) }
+    private init(root: URL, contentKey: SymmetricKey, nameKey: SymmetricKey) { (self.root, self.contentKey, self.nameKey) = (root, contentKey, nameKey) }
+
     public struct Stored: Equatable, Sendable {
         public let sha256: String
         public let size: Int64

@@ -36,17 +36,23 @@ public final class BackupRunner {
         clearLeftovers(set)
 
         // Media first, so that a snapshot never refers to a file the backup lacks.
-        let wanted = try snapshot.rows("SELECT DISTINCT sha256 FROM attachment_file ORDER BY sha256") { archive.media.url(for: $0.text(0) ?? "") }
+        let shas = try snapshot.rows("SELECT DISTINCT sha256 FROM attachment_file ORDER BY sha256") { $0.text(0) ?? "" }
         let present = set.style == .packs ? Set(set.packs().flatMap { $0.pack.entries.map(\.name) }) : []
         var todo: [(url: URL, size: Int64)] = [], missing = 0
-        for url in wanted {
-            let name = url.lastPathComponent
+        for sha in shas {
+            let url = archive.media.url(for: sha), name = url.lastPathComponent, there = set.style == .files ? Files.size(set.file(named: name)) : nil
             guard let size = Files.size(url) else {
                 // Gone from the archive. Fine if the backup still has it.
-                if !(present.contains(name) || Files.size(set.file(named: name)) != nil) { missing += 1 }
+                if !(present.contains(name) || there != nil) { missing += 1 }
                 continue
             }
-            if set.style == .packs ? !present.contains(name) : Files.size(set.file(named: name)) != size { todo.append((url, size)) }
+            if set.style == .packs ? present.contains(name) : there == size { continue }
+            // Before anything in the backup is replaced, the archive's own copy has to prove itself. It may be the damaged one.
+            if there != nil, (try? archive.media.read(sha) { _ in }) == nil {
+                if (try? archive.media.reading(at: set.mediaFolder).read(sha) { _ in }) == nil { missing += 1 }
+                continue
+            }
+            todo.append((url, size))
         }
         let total = todo.reduce(0) { $0 + $1.size } + (Files.size(local) ?? 0)
         try checkSpace(for: total)
@@ -68,7 +74,7 @@ public final class BackupRunner {
         let sha = try Files.copy(local, to: set.snapshotsFolder.appendingPathComponent(name + ".db"), isCancelled: isCancelled)
         let made = BackupSet.Snapshot(
             name: name, createdAt: Date(timeIntervalSince1970: now.timeIntervalSince1970.rounded(.down)), messages: Int(try snapshot.integer("SELECT COUNT(*) FROM message")),
-            calls: Int(try snapshot.integer("SELECT COUNT(*) FROM call")), mediaFiles: wanted.count - missing, missingMedia: missing,
+            calls: Int(try snapshot.integer("SELECT COUNT(*) FROM call")), mediaFiles: shas.count - missing, missingMedia: missing,
             size: Files.size(local) ?? 0, sha256: sha)
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601

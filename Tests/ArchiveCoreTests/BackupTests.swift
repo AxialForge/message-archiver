@@ -118,6 +118,58 @@ final class BackupTests: XCTestCase {
         }
     }
 
+    /// Unplugging must stop a restore. It used to end as a success, with everything after that moment missing.
+    func testADriveThatDisappearsStopsTheRestore() throws {
+        for style in [BackupSet.Style.files, .packs] {
+            let place = root.appendingPathComponent("gone-" + style.rawValue), target = root.appendingPathComponent("half-" + style.rawValue)
+            try FileManager.default.createDirectory(at: place, withIntermediateDirectories: true)
+            let runner = BackupRunner(archive: archive, into: place, style: style)
+            runner.packSize = 100_000
+            _ = try runner.run()
+            let set = try BackupSet(at: place), r = try Restorer(set, key: key)
+            r.progress = { done, _ in if done == 1 { try? FileManager.default.moveItem(at: place, to: place.appendingPathExtension("away")) } }
+            XCTAssertThrowsError(try r.restore(XCTUnwrap(set.snapshots().first), to: target)) { XCTAssertEqual($0 as? ArchiveError, .unreachable(set.folder.path)) }
+            XCTAssertFalse(FileManager.default.fileExists(atPath: target.path))
+            // Plugged in again, it works, also if something was left behind.
+            try FileManager.default.moveItem(at: place.appendingPathExtension("away"), to: place)
+            try FileManager.default.createDirectory(at: target.deletingLastPathComponent().appendingPathComponent(target.lastPathComponent + " (unfinished)"), withIntermediateDirectories: true)
+            XCTAssertEqual(try Restorer(set, key: key).restore(XCTUnwrap(set.snapshots().first), to: target).lostMedia, 0)
+        }
+    }
+
+    func testADamagedArchiveNeverReplacesAGoodBackup() throws {
+        try backUp(at: Date() - 60)
+        let mine = try XCTUnwrap((FileManager.default.enumerator(at: folder.appendingPathComponent("media"), includingPropertiesForKeys: nil)?.allObjects as? [URL])?.first { !$0.hasDirectoryPath })
+        let set = try BackupSet(at: drive), theirs = set.file(named: mine.lastPathComponent), good = try Data(contentsOf: mine)
+        try good.prefix(500).write(to: mine)
+        var r = try backUp()
+        XCTAssertEqual([r.copiedFiles, r.snapshot.missingMedia], [0, 0])
+        XCTAssertEqual(try Restorer(set, key: key).verify(), [], "the backup still has the good one")
+        // Both are damaged: the backup says so.
+        try good.prefix(400).write(to: theirs)
+        r = try backUp(at: Date() + 60)
+        XCTAssertEqual([r.copiedFiles, r.snapshot.missingMedia], [0, 1])
+        // The other way round, the archive's good copy still replaces the bad one.
+        try good.write(to: mine)
+        r = try backUp(at: Date() + 120)
+        XCTAssertEqual([r.copiedFiles, r.snapshot.missingMedia], [1, 0])
+        XCTAssertEqual(try Restorer(set, key: key).verify(), [])
+    }
+
+    /// A damaged database cannot be told from a wrong key by opening it.
+    func testADamagedNewestRestorePointDoesNotBlameTheKey() throws {
+        try backUp(at: Date() - 3 * 86_400)
+        try backUp()
+        let set = try BackupSet(at: drive), points = set.snapshots()
+        XCTAssertEqual(points.count, 2)
+        var bytes = try Data(contentsOf: set.database(of: points[0]))
+        bytes[100] ^= 1
+        try bytes.write(to: set.database(of: points[0]))
+        let back = try Restorer(set, key: key).restore(points[1], to: root.appendingPathComponent("older"))
+        XCTAssertEqual([back.messages, back.lostMedia], [6, 0])
+        XCTAssertThrowsError(try Restorer(set, key: MasterKey())) { XCTAssertEqual($0 as? ArchiveError, .wrongKey) }
+    }
+
     func testDamageIsFoundAndCostsOnlyThatFile() throws {
         for style in [BackupSet.Style.files, .packs] {
             try? FileManager.default.removeItem(at: drive)
@@ -140,7 +192,7 @@ final class BackupTests: XCTestCase {
         let to = root.appendingPathComponent("never")
         XCTAssertThrowsError(try Restorer(set, key: key).restore(set.snapshots()[0], to: to))
         XCTAssertFalse(FileManager.default.fileExists(atPath: to.path))
-        XCTAssertFalse(FileManager.default.fileExists(atPath: to.path + " (unfinished)"))
+        XCTAssertFalse(try FileManager.default.contentsOfDirectory(atPath: root.path).contains { $0.hasPrefix("never") }, "nothing half-done is left")
     }
 
     func testWrongKeyAndExistingFolderAreRefused() throws {

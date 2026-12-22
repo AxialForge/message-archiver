@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.3, beta
+Fixes for backups and restores.
+
+- A restore stops if the backup drive disappears halfway. Before, it finished as if all was well, with the remaining media files missing
+- A damaged file in the archive no longer replaces the good copy in a backup
+- A damaged newest restore point no longer looks like a wrong recovery key, so older restore points can be used
+- A folder left behind by an interrupted restore no longer blocks the next one
+
 ## 0.10.2, beta
 - Fix: in rare cases the app could not open the archive at startup ("SQLite error 1"). No data was affected
 
