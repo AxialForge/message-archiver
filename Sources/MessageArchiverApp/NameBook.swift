@@ -46,7 +46,8 @@ struct NameBook: Equatable, Sendable {
     static func demo(home: String) -> NameBook {
         var book = NameBook()
         let data = try? Data(contentsOf: URL(fileURLWithPath: home).appendingPathComponent("contacts.json"))
-        for (handle, name) in data.flatMap({ try? JSONDecoder().decode([String: String].self, from: $0) }) ?? [:] { book.add(handle, name, name, isCompany: name.hasSuffix("Inc.")) }
+        let people: [String: String] = data.flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
+        for (handle, name) in people { book.add(handle, name, name, isCompany: name.hasSuffix("Inc.")) }
         return book
     }
 }
