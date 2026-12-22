@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.10.1, beta
+- Build details that the app does not need are no longer in the download. Nothing else changed
+
 ## 0.10.0, beta
 - A shield on each chat shows if it is safe to delete from Messages, and what is missing if not
 - Calls appear between the messages of a chat, and voice messages play in place

@@ -11,6 +11,8 @@ APP="build/Message Archiver.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/MessageArchiverApp" "$APP/Contents/MacOS/MessageArchiver"
+# The debug symbols name every source file with its full path, which has the builder's user name in it.
+strip -S "$APP/Contents/MacOS/MessageArchiver"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 # The licenses of everything inside. The app shows this file from its Help menu.
 {
@@ -29,8 +31,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleExecutable</key><string>MessageArchiver</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.10.0</string>
-  <key>CFBundleVersion</key><string>5</string>
+  <key>CFBundleShortVersionString</key><string>0.10.1</string>
+  <key>CFBundleVersion</key><string>6</string>
   <key>LSUIElement</key><true/>
   <key>NSHumanReadableCopyright</key><string>© 2026 AxialForge</string>
   <key>LSMinimumSystemVersion</key><string>14.4</string>
