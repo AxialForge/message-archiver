@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.10.2, beta
+- Fix: in rare cases the app could not open the archive at startup ("SQLite error 1"). No data was affected
+
 ## 0.10.1, beta
 - Build details that the app does not need are no longer in the download. Nothing else changed
 
