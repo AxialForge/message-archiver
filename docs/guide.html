@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Message Archiver guide</title>
+<meta name="description" content="Set up Message Archiver, find things, back up and restore.">
+<meta property="og:title" content="Message Archiver guide">
+<meta property="og:description" content="Set up Message Archiver, find things, back up and restore.">
+<meta property="og:image" content="https://axialforge.github.io/message-archiver/images/conversations.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="images/favicon-64.png" type="image/png">
+<link rel="stylesheet" href="assets/site.css?v=1">
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <a class="brand" href="./"><img src="images/icon.png" alt="">Message Archiver</a>
+    <nav aria-label="Site">
+      <a href="./#try">Try it</a>
+      <a href="./#features">Features</a>
+      <a href="./#how" class="opt">How it works</a>
+      <a href="./#install">Install</a>
+      <a href="guide.html" aria-current="page">Guide</a>
+      <a href="privacy.html" class="opt">Privacy</a>
+      <a href="releases.html">Releases</a>
+      <a href="https://github.com/AxialForge/message-archiver" class="opt">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<div class="band"><div class="in">
+<h1>Guide</h1>
+<div class="doc"><nav class="toc" aria-label="On this page"><a href="#setting-up">Setting up</a><a href="#before-you-delete-anything">Before you delete anything</a><a href="#checks">Checks</a><a href="#categories-and-spam">Categories and spam</a><a href="#finding-things">Finding things</a><a href="#getting-everything-out">Getting everything out</a><a href="#new-versions">New versions</a><a href="#backups">Backups</a><a href="#restoring-or-moving-to-a-new-mac">Restoring, or moving to a new Mac</a><a href="#if-something-goes-wrong">If something goes wrong</a><a href="#removing-the-app">Removing the app</a></nav>
+<article>
+
+<img src="images/home.jpg" alt="The Home screen of Message Archiver">
+<p><em>The pictures show made-up people and messages.</em></p>
+<h2 id="setting-up">Setting up</h2>
+<ol class="steps"><li><strong>Turn on Messages in iCloud</strong>, on your iPhone (Settings &gt; your name &gt; iCloud &gt; Messages) and on this Mac (Messages &gt; Settings &gt; iMessage). Without it, the Mac only has the messages it received itself. The first sync can take hours.</li><li><strong>Allow Full Disk Access.</strong> Click <strong>Open System Settings</strong> on the setup screen and turn on Message Archiver. If it is not in the list, click <strong>+</strong> and pick it from Applications. Then reopen the app.</li><li><strong>Choose a folder</strong> on this Mac or an attached drive. Network and cloud folders are for backups only: a live database can break there.</li><li><strong>Save the recovery key</strong> in a password manager or on paper. It is the only way to open your archive or a backup if this Mac or its Keychain is lost. The app can show it again under Settings &gt; Security, as long as this Mac works.</li></ol>
+<p>On your iPhone, set Settings &gt; Apps &gt; Messages &gt; Audio Messages &gt; Expire to <strong>Never</strong>. Otherwise voice messages can disappear two minutes after you play them, before a check sees them.</p>
+<h2 id="before-you-delete-anything">Before you delete anything</h2>
+<p>Open the chat in Message Archiver and click the <strong>shield</strong> in the toolbar. It turns green only when all of this is true:</p>
+<ol class="steps"><li><strong>Messages archived:</strong> a check in the last day finished well, and nothing in the chat is newer than it.</li><li><strong>Files saved:</strong> no photo, video or file is missing. Files that are "not on this Mac" exist only in iCloud. Open the chat in Messages and scroll through it to download them, then click <strong>Check Now</strong>.</li><li><strong>In a verified backup:</strong> a backup on another disk was made after the last change to the chat, and you clicked <strong>Verify</strong> in the last 30 days.</li></ol>
+<p>Also look at the chat yourself. The shield can only judge what has reached this Mac. If Messages is still syncing, it cannot know what is missing.</p>
+<p>Deleting a chat in Messages deletes it on your iPhone and other devices too. It cannot be put back into Messages.</p>
+<h2 id="checks">Checks</h2>
+<p>The app checks every 15 minutes, after sleep and at login. You can change this in Settings, or pause it from the menu bar. Closing the window does not stop it. <strong>Quit</strong> does.</p>
+<ul><li>Files over 50 MB wait until the Mac is on power, unless you change that.</li><li>If no check has run for 3 days, you get a reminder.</li><li>A message deleted on another device while this Mac was off may never be seen. Home shows such gaps.</li></ul>
+<h2 id="categories-and-spam">Categories and spam</h2>
+<p>Contacts and people you have replied to go to <strong>Personal</strong>. Companies, short codes and toll-free numbers go to <strong>Services</strong>, and login codes to <strong>Security</strong>. Everything the app is unsure about is under <strong>Uncategorized</strong>. Right-click a chat or call to move it. Your choice wins, and covers both texts and calls from that sender.</p>
+<p><strong>Spam</strong> starts with what Messages, your iPhone or your carrier flagged. Contacts and people you have written to or called are never put there by the app.</p>
+<h2 id="finding-things">Finding things</h2>
+<p>Type in the search field to search every chat. The <strong>filter</strong> button next to it narrows the search to photos, videos, voice messages, files or links, to one sender, or to certain days. It also works without any words. <strong>Media</strong> in the sidebar shows the photos and files of all chats together, without spam.</p>
+<h2 id="getting-everything-out">Getting everything out</h2>
+<p><strong>File &gt; Export Everything</strong> writes each chat into its own folder, with the call log as a table. You do not need this app to read it. It is not encrypted.</p>
+<h2 id="new-versions">New versions</h2>
+<p>The app does not look for new versions unless you turn that on in Settings. Then it asks GitHub once a day and tells you on Home. It never downloads or installs anything by itself.</p>
+<h2 id="backups">Backups</h2>
+<p>Add a drive, network share or iCloud Drive under <strong>Backup</strong>. Backups run by themselves when the Mac is on power and the place can be reached.</p>
+<ul><li>Everything in a backup is encrypted. Your recovery key opens it.</li><li>It keeps 7 daily, 4 weekly and 12 monthly restore points.</li><li><strong>Verify</strong> reads the whole backup to prove it can be restored. Do this once for each new place, and now and then after that.</li><li>A backup on the same disk as the archive does not help if that disk fails.</li></ul>
+<h2 id="restoring-or-moving-to-a-new-mac">Restoring, or moving to a new Mac</h2>
+<p>Click <strong>Restore…</strong> under Backup, or <strong>Restore from a backup instead…</strong> on the setup screen of a new Mac. Pick the backup, a restore point and a folder. On a new Mac, type the recovery key. The app restores into a new folder and never changes an existing archive.</p>
+<p>Only one Mac should write to an archive.</p>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<div class="scroll"><table class="tbl"><thead><tr><th>What you see</th><th>What to do</th></tr></thead><tbody><tr><td>"Cannot read … Turn on Full Disk Access"</td><td>Turn it on in System Settings &gt; Privacy &amp; Security, then reopen the app. If it is already on, turn it off and on again.</td></tr><tr><td>"a layout this version does not know"</td><td>A macOS update changed the Messages database. Your archive was not touched. Look for a new version, or <a href="https://github.com/AxialForge/message-archiver/issues">report it</a>.</td></tr><tr><td>"This archive's key was not found"</td><td>Enter your recovery key.</td></tr><tr><td>Numbers instead of names</td><td>Allow Contacts in System Settings &gt; Privacy &amp; Security.</td></tr><tr><td>Some files are "not on this Mac"</td><td>Open those chats in Messages so the files download, then check again.</td></tr></tbody></table></div>
+<p><strong>When you report a problem, never attach your archive, a recovery key, or screenshots of real chats.</strong></p>
+<h2 id="removing-the-app">Removing the app</h2>
+<p>Turn off <strong>Start at login</strong> in Settings, quit from the menu bar, and move the app to the Trash. Your archive folder and backups stay until you delete them. The key is in Keychain Access, as "Message Archiver key". <strong>Without that key or your recovery key, nothing can open the archive again.</strong></p>
+</article></div>
+</div></div>
+
+</main>
+
+<footer>
+  <div class="in">
+    <span>Message Archiver, MIT licence, © 2026 AxialForge</span>
+    <a href="https://axialforge.github.io/">All AxialForge apps</a>
+    <a href="releases.html">Releases</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="https://github.com/AxialForge/message-archiver">Source code</a>
+    <a href="https://github.com/AxialForge/message-archiver/issues">Report a problem</a>
+    <span>Not made by, or connected to, Apple. Messages, iMessage, FaceTime, iCloud and Touch ID are trademarks of Apple Inc.</span>
+    <span>This site uses no cookies, trackers or outside fonts.</span>
+  </div>
+</footer>
+</body>
+</html>
