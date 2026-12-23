@@ -4,7 +4,7 @@
 
 Message Archiver keeps a **permanent, encrypted copy of your Mac's Messages history**, so a chat you delete in Messages is still there when you need it. It reads iMessage, SMS and RCS chats, their photos and files, and your call log. Everything stays on your Mac.
 
-**[Download the latest version](https://github.com/AxialForge/message-archiver/releases/latest/download/MessageArchiver.dmg)** · [Guide](docs/Guide.md) · [Privacy](docs/Privacy.md) · [Releases](https://github.com/AxialForge/message-archiver/releases)
+**[Download the latest version](https://github.com/AxialForge/message-archiver/releases/latest/download/MessageArchiver.dmg)** · [Website](https://axialforge.github.io/message-archiver/) · [Guide](docs/Guide.md) · [Privacy](docs/Privacy.md) · [Releases](https://github.com/AxialForge/message-archiver/releases)
 
 ![Conversations](docs/images/conversations.jpg)
 

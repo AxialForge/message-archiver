@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Message Archiver: keep every message on your Mac</title>
+<meta name="description" content="A free Mac app that keeps a permanent, encrypted copy of your Messages history, with photos, files and calls. Everything stays on your Mac.">
+<meta property="og:title" content="Message Archiver: keep every message on your Mac">
+<meta property="og:description" content="A free Mac app that keeps a permanent, encrypted copy of your Messages history, with photos, files and calls. Everything stays on your Mac.">
+<meta property="og:image" content="https://axialforge.github.io/message-archiver/images/conversations.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="images/favicon-64.png" type="image/png">
+<link rel="stylesheet" href="assets/site.css?v=1">
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <a class="brand" href="./"><img src="images/icon.png" alt="">Message Archiver</a>
+    <nav aria-label="Site">
+      <a href="#try">Try it</a>
+      <a href="#features">Features</a>
+      <a href="#how" class="opt">How it works</a>
+      <a href="#install">Install</a>
+      <a href="guide.html">Guide</a>
+      <a href="privacy.html" class="opt">Privacy</a>
+      <a href="releases.html">Releases</a>
+      <a href="https://github.com/AxialForge/message-archiver" class="opt">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="in">
+    <div>
+      <img class="appicon" src="images/icon.png" alt="Message Archiver icon">
+      <h1>Delete the chat. Keep the messages.</h1>
+      <p class="lede">Message Archiver keeps a permanent, encrypted copy of your Mac's Messages history: iMessage, SMS and RCS chats, their photos and files, and your call log. Everything stays on your Mac.</p>
+      <div class="cta">
+        <a class="btn pri" href="https://github.com/AxialForge/message-archiver/releases/latest/download/MessageArchiver.dmg">Download 0.10.2 beta</a>
+        <a class="btn ghost" href="#try">Try it on this page</a>
+      </div>
+      <p class="meta">Free and open source. macOS 14.4 or later. 5.2 MB. <a href="releases.html">All versions</a></p>
+    </div>
+    <img class="shot" src="images/conversations.jpg" width="1200" height="820" alt="Message Archiver showing a chat with photos, an edited message, and a message that was deleted from Messages but kept">
+  </div>
+</section>
+
+<div class="beta"><div class="in"><p><strong>This is a beta.</strong> It has been used on one person's real history so far. Keep a backup, and read <a href="guide.html#before-you-delete-anything">Before you delete anything</a> before you rely on it.</p></div></div>
+
+<section class="band alt" id="try">
+  <div class="in">
+    <h2>Take something away. See what stays.</h2>
+    <p class="lede">On the left is Messages. On the right is the archive, after a check has seen the chat.</p>
+    <div class="demo">
+      <div class="bar"><button class="act" type="button" data-do="del">Delete a message</button><button class="act" type="button" data-do="edit">They edit one</button><button class="act" type="button" data-do="unsend">They unsend one</button><button class="act" type="button" id="again">Start over</button></div>
+      <div class="two"><div><h3>Messages</h3><div class="chat" id="apple"></div></div><div aria-live="polite"><h3>Message Archiver</h3><div class="chat" id="kept"></div></div></div>
+    </div>
+    <p class="cap">The app checks every 15 minutes. Something that comes and goes between two checks, or while this Mac is off, may never be seen.</p>
+  </div>
+</section>
+
+<section class="band" id="features">
+  <div class="in">
+    <h2>What it does</h2>
+    <p class="lede">It works from the menu bar. You open it when you are looking for something.</p>
+
+    <div class="feature">
+      <div class="text"><h3>What Messages drops, still in its place</h3><p>Deleted messages, unsent messages it saw in time, and earlier versions of edited ones stay where they were in the chat, with a line that says what happened.</p><p>Replies, reactions, photos, voice messages and calls are all in one timeline.</p></div>
+      <img class="crop" src="images/kept.jpg" alt="Part of a chat with a message marked deleted from Messages, kept here" loading="lazy">
+    </div>
+    <div class="feature flip">
+      <div class="text"><h3>A home screen that tells you if all is well</h3><p>See when the last check ran, how much is archived, and what needs you: a missing backup, files that exist only in iCloud, or one person with two chats.</p></div>
+      <img class="crop" src="images/home-status.jpg" alt="Home, showing Archived through Today, counts of messages, media files and calls, and a list of things worth a look" loading="lazy">
+    </div>
+    <div class="feature">
+      <div class="text"><h3>Real people apart from everyone else</h3><p>Senders are sorted into <strong>Personal</strong>, <strong>Work</strong>, <strong>Services</strong>, <strong>Security</strong> and your own categories. Spam texts and calls are kept separate.</p><p>Right-click to move a sender. Your choice wins, for texts and calls alike.</p></div>
+      <img class="crop" src="images/categories.jpg" alt="The sidebar with categories, next to a list of chats with coloured category dots" loading="lazy">
+    </div>
+    <div class="grid g3">
+      <div class="card"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.500 16.500L21 21"/></svg><h3>Search everything</h3><p>By word, person, date or type: photos, videos, voice messages, files or links. It works without words too.</p></div>
+      <div class="card"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 5 5 3-3 5 4M15.500 9.500h.01"/></svg><h3>All media in one place</h3><p>A gallery of the photos and files from every chat, without the spam.</p></div>
+      <div class="card"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1C11 20 4 13 4 5a1 1 0 011-1z"/></svg><h3>The call log</h3><p>Who, when and how long, between the messages of a chat and in its own list.</p></div>
+      <div class="card"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4c0 6 6 5 6 11M18 4c0 6-6 5-6 11v5M9 17l3 3 3-3"/></svg><h3>Merge chats</h3><p>Join a phone number and an email address that belong to one person. You can separate them again.</p></div>
+      <div class="card"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 14v5a1 1 0 001 1h12a1 1 0 001-1v-5"/></svg><h3>Take it all with you</h3><p>Export one chat, or everything, as a web page, PDF or JSON. You do not need this app to read it.</p></div>
+      <div class="card"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><h3>Locked with Touch ID</h3><p>Or your Mac password. Checks go on while the window is locked.</p></div>
+    </div>
+    <p class="cap">The people and contents in every picture and demo on this site are made up.</p>
+  </div>
+</section>
+
+<section class="band alt" id="safe">
+  <div class="in">
+    <h2>Know when a chat is safe to delete</h2>
+    <p class="lede">Every chat has a shield. It turns green only when all three of these are true. Tick them to see.</p>
+    <div class="demo safe">
+      <div class="list"><label><input type="checkbox" checked><span><b>Messages archived</b><span>A check in the last day finished well, and nothing in the chat is newer than it.</span></span></label><label><input type="checkbox" checked><span><b>Files saved</b><span>No photo, video or file is missing.</span></span></label><label><input type="checkbox"><span><b>In a verified backup</b><span>A backup on another disk was made after the last change, and you verified it in the last 30 days.</span></span></label></div>
+      <div class="res" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.400 7.800-8 9-4.600-1.200-8-4.500-8-9V6z"/><path class="ti" d="M8.500 12l2.500 2.500 4.500-5"/><path class="ex" d="M12 8v5M12 16h.01"/></svg><b>Not safe to delete yet</b><p>One thing is still missing.</p></div>
+    </div>
+    <p class="cap">The shield can judge only what has reached this Mac. Deleting a chat in Messages deletes it on your iPhone and other devices too, and it cannot be put back.</p>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <div class="in">
+    <h2>How it works</h2>
+    <p class="lede">Your messages take one path. No step on it goes through the author or a server of theirs.</p>
+    <div class="path"><div class="st"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4z"/></svg><b>Messages</b><p>Chats, attachments and the call log on your Mac. Opened read-only and never changed.</p></div><div class="ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></div><div class="st"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><b>A check</b><p>Every 15 minutes, after sleep and at login. It adds what is new and removes nothing.</p></div><div class="ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></div><div class="st main"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="26" width="44" height="30" rx="4" fill="#e3a657"/><rect x="6" y="18" width="52" height="13" rx="4" fill="#f7d398"/><rect x="25" y="37" width="14" height="5" rx="2.5" fill="#8f5d1f"/></svg><b>Your archive</b><p>An encrypted database, with each photo and file encrypted on its own, in a folder you pick.</p></div><div class="ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></div><div class="st"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M5 13l2.5-8h9L19 13M7 16.5h.01M11 16.5h6"/></svg><b>Your backups</b><p>An encrypted copy on a drive, a network share or iCloud Drive. Your recovery key opens it.</p></div></div>
+    <h3>What it promises</h3>
+    <p class="mute">Each of these is checked by an automatic test, on made-up data.</p>
+    <ul class="prom"><li>A crash loses nothing. Messages are saved all together or not at all.</li><li>Nothing is stored twice.</li><li>Nothing in the archive is deleted. The database itself refuses.</li><li>Edits keep the old text.</li><li>Merging can be undone.</li><li>If a macOS update changes how Messages stores things, the check stops before it touches the archive.</li><li>A restore point counts only when it is complete.</li></ul>
+    <p><a href="https://github.com/AxialForge/message-archiver/blob/main/docs/Architecture.md">How it works inside, for developers</a></p>
+  </div>
+</section>
+
+<section class="band alt" id="backups">
+  <div class="in">
+    <h2>Backups that go back a year</h2>
+    <p class="lede">Each backup is a restore point. Newer ones are kept close together, older ones further apart.</p>
+    <div class="pts"><div class="row"><b>7 daily</b><div class="cells" aria-hidden="true"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i></div></div><div class="row"><b>4 weekly</b><div class="cells" aria-hidden="true"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i></div></div><div class="row"><b>12 monthly</b><div class="cells" aria-hidden="true"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i></div></div></div>
+    <div class="grid g3">
+      <div class="card"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><h3>Encrypted before it leaves</h3><p>Everything in a backup is encrypted with your key. iCloud Drive or a shared drive only ever holds unreadable files.</p></div>
+      <div class="card"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.500-8-9V6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/></svg><h3>You can prove it works</h3><p><strong>Verify</strong> reads the whole backup to prove it can be restored. Do it once for each new place, and now and then after that.</p></div>
+      <div class="card"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/></svg><h3>One key brings it back</h3><p>On a new Mac you need only the backup and your recovery key. Restoring makes a new folder and never changes an existing archive.</p></div>
+    </div>
+    <div class="note" role="note"><strong>Known problems in version 0.10.2</strong><ul><li>If the backup drive is unplugged during a restore, the restore can finish as if it worked, with photos and files left out. The last screen says how many. If it names any, restore again.</li><li>If a photo or file in the archive on your Mac is damaged and its size has changed, the next backup to a drive or share can replace the good copy in the backup.</li><li>If the newest restore point is damaged, the app says the recovery key is wrong, even when it is right.</li><li>If a restore was cut off, a folder ending in “(unfinished)” can block the next one. Delete that folder and try again.</li></ul><p>Keep backups in two places, and connect the drive before you start a restore.</p></div>
+  </div>
+</section>
+
+<section class="band" id="privacy">
+  <div class="in">
+    <h2>What stays private, and what does not</h2>
+    <p class="lede">No account, no analytics, no ads. The author never sees your data.</p>
+    <div class="scroll"><table class="tbl"><thead><tr><th>What</th><th>Encrypted?</th><th>Good to know</th></tr></thead><tbody><tr><td>The archive</td><td class="yes">Yes</td><td>AES-256, for the database and every file</td></tr><tr><td>Backups</td><td class="yes">Yes</td><td>File sizes, dates and the number of messages and calls can be seen</td></tr><tr><td>Exports</td><td class="no">No</td><td>Anyone who can open the folder can read them</td></tr><tr><td>Files you open</td><td class="no">No</td><td>Kept in a private temporary folder, which is emptied when the app locks or quits</td></tr><tr><td>Messages itself</td><td class="no">No</td><td>The app does not change how Apple stores your messages. FileVault protects them</td></tr></tbody></table></div>
+    <p><strong>Network:</strong> the app makes no connections of its own, unless you turn on the daily look for new versions. Then it asks GitHub for the latest version number, and never downloads or installs anything by itself.</p>
+    <p><a href="privacy.html">Everything it reads and stores</a></p>
+  </div>
+</section>
+
+<section class="band alt" id="install">
+  <div class="in">
+    <h2>Install it</h2>
+    <p class="lede">The first iCloud sync of Messages can take hours, so start with that.</p>
+    <div class="note good" role="note"><strong>Signed and checked by Apple's notary service</strong><p>So it opens like any other app from the web. That is an automatic check for malware, not an App Store review.</p></div>
+    <div class="grid g2">
+      <div><h3>Download and open</h3><ol class="steps"><li><a href="https://github.com/AxialForge/message-archiver/releases/latest/download/MessageArchiver.dmg">Download MessageArchiver.dmg</a>.</li><li>Open it and drag <strong>Message Archiver</strong> to <strong>Applications</strong>.</li><li>Open it from Applications. macOS asks once if you want to open an app from the internet.</li></ol>
+        <p class="small mute">To check your download, compare its SHA-256 with the one on the <a href="releases.html">releases page</a>: <code>shasum -a 256 ~/Downloads/MessageArchiver.dmg</code></p></div>
+      <div><h3>Set it up</h3><ol class="steps"><li>Turn on Messages in iCloud on your iPhone and this Mac, if you want the history from your iPhone.</li><li>Allow <strong>Full Disk Access</strong> when the setup asks. macOS has no smaller permission that covers Messages.</li><li>Choose a folder on this Mac or an attached drive.</li><li><strong>Save the recovery key somewhere other than this Mac.</strong> Nobody can recover it for you.</li><li>Add a backup place, then click <strong>Verify</strong>.</li></ol></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <div class="in">
+    <h2>Questions and limits</h2>
+    <p class="lede">What it cannot do matters as much as what it can.</p>
+    <div class="cols"><div><h3>What it cannot do</h3><ul><li>Save something you deleted before the first check, or while this Mac was off</li><li>Fetch files that exist only in iCloud. It lists them, and tries again on every check</li><li>Put messages back into Messages</li><li>Archive the sound of a call</li></ul></div><div><h3>What it needs</h3><ul><li>macOS 14.4 or later, on Apple silicon or Intel. So far it has been used on macOS 27 with Apple silicon</li><li>Full Disk Access</li><li>Messages in iCloud, if you want the history from your iPhone</li></ul></div></div>
+    <div style="margin-top:26px"><details><summary>Why isn't it on the Mac App Store?</summary><p>No. App Store apps must run in Apple's sandbox, which keeps them away from the Messages database. Reading that database is the whole point of this app, so it is released here instead, free, with its source code public.</p></details><details><summary>What else could it read with Full Disk Access?</summary><p>A lot more than messages, and that is a fair thing to worry about. The app reads the Messages folder and the call log, and Contacts if you allow it. The <a href="https://github.com/AxialForge/message-archiver">source code</a> is public so anyone can check.</p></details><details><summary>Will my voice messages be kept?</summary><p>If a check sees them. On your iPhone, set Settings &gt; Apps &gt; Messages &gt; Audio Messages &gt; Expire to <strong>Never</strong>. Otherwise they can disappear two minutes after you play them.</p></details><details><summary>Is it really free?</summary><p>Yes. It is free and open source under the MIT licence. There is no paid version, account or advert.</p></details><details><summary>What if I lose the recovery key?</summary><p>As long as this Mac works, the app can show it again under Settings. If the Mac and the key are both gone, nobody can open the archive or its backups, and that includes the author.</p></details><details><summary>Does it get the sorting right?</summary><p>Not always. Spam and categories rely on markers Apple does not document, so expect some mistakes. A right-click corrects them.</p></details><details><summary>How do I remove it?</summary><p>Turn off <strong>Start at login</strong> in Settings, quit from the menu bar, and move the app to the Trash. Your archive and backups stay until you delete them. Without the key in your Keychain or your recovery key, nothing can open them again.</p></details></div>
+  </div>
+</section>
+
+<section class="band alt" id="more">
+  <div class="in">
+    <h2>The other archivers</h2>
+    <p class="lede">Three more apps that work the same way. Each keeps its own archive and its own key.</p>
+    <div class="sis"><a href="https://axialforge.github.io/voicemail-archiver/"><img src="images/voicemail.png" alt="" loading="lazy"><div><b>Voicemail Archiver</b><span>Recordings and transcripts from the Phone app</span></div></a><a href="https://axialforge.github.io/contacts-archiver/"><img src="images/contacts.png" alt="" loading="lazy"><div><b>Contacts Archiver</b><span>Every earlier version of every card</span></div></a><a href="https://axialforge.github.io/notes-archiver/"><img src="images/notes.png" alt="" loading="lazy"><div><b>Notes Archiver</b><span>Note history and Voice Memos</span></div></a></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="in">
+    <span>Message Archiver, MIT licence, © 2026 AxialForge</span>
+    <a href="https://axialforge.github.io/">All AxialForge apps</a>
+    <a href="releases.html">Releases</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="https://github.com/AxialForge/message-archiver">Source code</a>
+    <a href="https://github.com/AxialForge/message-archiver/issues">Report a problem</a>
+    <span>Not made by, or connected to, Apple. Messages, iMessage, FaceTime, iCloud and Touch ID are trademarks of Apple Inc.</span>
+    <span>This site uses no cookies, trackers or outside fonts.</span>
+  </div>
+</footer>
+<script>
+(function(){
+  var done={};
+  var msgs=[
+    {id:"edit",t:"Moving the dinner to 6:30, same place",n:"Moving the dinner to 7:30, same place"},
+    {t:"Works for me",me:1},
+    {id:"del",t:"Parking code is on the invite"},
+    {id:"unsend",t:"Lena is bringing the cake, act surprised"}
+  ];
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+  function draw(){
+    var a=document.getElementById("apple"),k=document.getElementById("kept");a.textContent="";k.textContent="";
+    msgs.forEach(function(m){
+      var on=m.id&&done[m.id],L=el("div","m"+(m.me?" me":"")),R=el("div","m"+(m.me?" me":""));
+      if(m.id==="edit"&&on){
+        L.append(el("span","b",m.n),el("span","s","Edited"));
+        R.append(el("span","old","Before: "+m.t),el("span","b",m.n),el("span","s kept","Edited, first version kept"));
+      }else{
+        L.append(el("span","b",m.t));R.append(el("span","b",m.t));
+        if(m.id==="del"&&on){L=null;R.append(el("span","s kept","Deleted from Messages, kept here"))}
+        if(m.id==="unsend"&&on){L=el("div","gone","Message unsent");R.append(el("span","s kept","Unsent, kept because a check saw it first"))}
+      }
+      if(L)a.append(L);k.append(R);
+    });
+    document.querySelectorAll("[data-do]").forEach(function(b){b.disabled=!!done[b.dataset.do]});
+  }
+  document.querySelectorAll("[data-do]").forEach(function(b){b.onclick=function(){done[b.dataset.do]=1;draw()}});
+  document.getElementById("again").onclick=function(){done={};draw()};
+  draw();
+})();
+</script>
+<script>
+(function(){
+  var s=document.querySelector(".safe");if(!s)return;
+  var c=[].slice.call(s.querySelectorAll("input")),h=s.querySelector(".res b"),p=s.querySelector(".res p");
+  function draw(){
+    var n=c.filter(function(x){return !x.checked}).length;
+    s.classList.toggle("ok",!n);
+    h.textContent=n?"Not safe to delete yet":"Safe to delete";
+    p.textContent=n?(n===1?"One thing is":n+" things are")+" still missing.":"All three are true.";
+  }
+  c.forEach(function(x){x.onchange=draw});draw();
+})();
+</script>
+</body>
+</html>
